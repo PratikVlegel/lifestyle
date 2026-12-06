@@ -64,6 +64,7 @@ Een JSON-back-up bevat persoonlijke dagboek- en appgegevens. De export laat de A
 
 ## Wijzigingen
 
+- **vd-1.19.9**: nieuwe datumlabels en uitleg in het dagboek zijn ook vertaald voor Engels, Frans en Duits. De cacheversie van het taalbestand is bijgewerkt.
 - **vd-1.19.8**: onbewaarde dagboekvelden blijven binnen dezelfde browsersessie ook na een paginavernieuwing staan. Na bewaren of verwijderen wordt dat tijdelijke concept gewist.
 - **vd-1.19.7**: dag-navigatie past op een smal mobiel scherm op één regel, met toegankelijke labels voor vorige en volgende dag.
 - **vd-1.19.6**: check-ins kunnen ook voor een gekozen eerdere datum worden ingevuld. Onbewaarde check-inconcepten blijven per datum beschikbaar wanneer je tussen dagen wisselt. Een mislukte opslag meldt de check-in niet langer als bewaard. Mobiele browsertest controleert nicotine, slaap, notitie en datumwissels.

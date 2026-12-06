@@ -3446,3 +3446,17 @@ Object.assign(UI_EXTRA_TRANSLATIONS['de-DE'], {
   'Meer inzichten ({count})': 'Weitere Einblicke ({count})',
   'verschil ja–nee: {value}': 'Unterschied (Ja−Nein): {value}'
 });
+
+/* Dagboek en check-in met vrije datumkeuze. */
+Object.assign(UI_EXTRA_TRANSLATIONS['en-GB'], {
+  'Vorige dag': 'Previous day', 'Volgende dag': 'Next day', 'Andere datum': 'Another date',
+  'Laat een veld leeg als je het niet weet. Slaap = de nacht ervóór.': 'Leave a field empty if you do not know. Sleep refers to the previous night.'
+});
+Object.assign(UI_EXTRA_TRANSLATIONS['fr-FR'], {
+  'Vorige dag': 'Jour précédent', 'Volgende dag': 'Jour suivant', 'Andere datum': 'Autre date',
+  'Laat een veld leeg als je het niet weet. Slaap = de nacht ervóór.': 'Laissez un champ vide si vous ne savez pas. Le sommeil correspond à la nuit précédente.'
+});
+Object.assign(UI_EXTRA_TRANSLATIONS['de-DE'], {
+  'Vorige dag': 'Vorheriger Tag', 'Volgende dag': 'Nächster Tag', 'Andere datum': 'Anderes Datum',
+  'Laat een veld leeg als je het niet weet. Slaap = de nacht ervóór.': 'Lass ein Feld leer, wenn du es nicht weißt. Schlaf bezieht sich auf die Nacht davor.'
+});
