@@ -5,6 +5,7 @@ const $ = s => document.querySelector(s);
 const view = () => $('#view');
 const ACT = {};
 let CI = null;          // check-in concept
+const CI_DRAFTS = new Map();
 let PREP = null;        // mealprep-concept
 let PERIOD = 30;        // KPI-periode
 let PICK_CB = null;     // callback van de itemkiezer
@@ -128,6 +129,7 @@ document.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset.change === 'openDate') ACT.openDate(el);
   if (el.dataset.change === 'dayDate') ACT.dayDate(el);
+  if (el.dataset.change === 'ciDatePicker') ACT.ciDatePicker(el);
   if (el.dataset.ci && (el.type === 'checkbox' || el.tagName === 'SELECT')) ciInput(el);
   if (el.dataset.pp && el.tagName === 'SELECT') prepInput(el);
   if (el.dataset.communityFilter === 'recipes') renderCommunityRecipes();
@@ -382,11 +384,15 @@ ACT.period = el => { PERIOD = Number(el.dataset.p); render(); };
 function renderCheckin(rid, dateKey) {
   const r = DB.reminders.find(x => x.id === rid) || { id: 'vrij', label: 'Iets noteren', time: nowTime(), kind: 'vrij' };
   const k = dateKey || (new Date().getHours() < 4 ? addDays(todayKey(), -1) : todayKey());
-  if (!CI || CI.rid !== r.id || CI.k !== k) CI = newCheckin(r, k);
+  if (!CI || CI.rid !== r.id || CI.k !== k) {
+    if (CI) CI_DRAFTS.set(CI.rid + '/' + CI.k, CI);
+    CI = CI_DRAFTS.get(r.id + '/' + k) || newCheckin(r, k);
+  }
   const day = getDay(k);
   let h = header(reminderDisplayLabel(r.label), fmtDay(k, true) + ' · ' + r.time, true);
   if (day && day.done && day.done[r.id]) h += '<p class="note">' + tr('Deze check-in is vandaag al ingevuld. Wat je nu bewaart, komt erbij.') + '</p>';
   h += '<div class="seg small">' + [addDays(todayKey(), -1), todayKey()].map(x => '<button class="' + (x === k ? 'on' : '') + '" data-act="ciDate" data-k="' + x + '">' + tr(x === todayKey() ? 'Vandaag' : 'Gisteren') + '</button>').join('') + '</div>';
+  h += '<label class="fld checkin-date"><span>' + tr('Andere datum') + '</span><input type="date" value="' + esc(k) + '" data-change="ciDatePicker" aria-label="' + esc(tr('Kies een dag')) + '"></label>';
   const kind = r.kind;
   if (kind === 'ontbijt') {
     h += field('weight', 'Gewicht vóór het ontbijt', 'number', { unit: 'kg', step: '0.1', unknown: 'niet gewogen' });
@@ -446,6 +452,7 @@ function newCheckin(r, k) {
 }
 ACT.ciAct = () => openActivitySheet(CI.k, a => { const d = getDay(CI.k, true); d.activities = (d.activities || []).concat(a); save(); rerenderCI(); });
 ACT.ciDate = el => { go('#/checkin/' + CI.rid + '/' + el.dataset.k); };
+ACT.ciDatePicker = el => { if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) go('#/checkin/' + CI.rid + '/' + el.value); };
 
 function field(name, label, type, o) {
   const v = CI.f[name];
@@ -586,9 +593,10 @@ ACT.ciSave = () => {
   }
   if (CI.hunger) { d.hunger = d.hunger || {}; for (const [s, v] of Object.entries(CI.hunger)) if (isNum(v)) d.hunger[s] = v; }
   if (CI.rid !== 'vrij') d.done[CI.rid] = true;
-  save();
+  if (!save()) return;
   const kc = dayNutr(d, 'kcal');
   toast(kc ? trf('Bewaard. Vandaag {sign}{kcal} kcal (ruwe schatting).', { sign: kc.lb ? '≥ ' : '≈ ', kcal: fmtNum(kc.v) }) : tr('Bewaard.'));
+  CI_DRAFTS.delete(CI.rid + '/' + CI.k);
   CI = null;
   go('#/');
 };
@@ -1605,7 +1613,7 @@ function tickReminders() {
 }
 
 /* ================= start ================= */
-const APP_VERSION = '1.19.5';
+const APP_VERSION = '1.19.6';
 function boot() {
   flushPushCleanup();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(() => refreshWebPushSchedule(true)).catch(e => console.warn(e));
