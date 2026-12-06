@@ -25,6 +25,7 @@ Status: 6 december 2026. De app is lokaal in Chromium getest met een lege testop
 - In een browser: een geforceerde opslagfout in de maaltijdbewerker houdt het venster open; opnieuw bewaren slaagt.
 - In een browser: een check-innotitie van 4001 tekens wordt geweigerd.
 - Breedtecheck op 320, 390 en 768 pixels voor dagboek en check-in: geen horizontale overflow.
+- Via een lokale HTTP-server: 13 hoofdroutes (Vandaag, dagboek, dag, mealprep, inzicht, schema's, Meer, stemming, cyclus, bibliotheek, week, experimenten en rapport) renderen op 390 pixels zonder foutscherm of horizontale overflow.
 - `node --check` voor gewijzigde JavaScriptbestanden en `git diff --check` vóór commits.
 
 ## Nog te onderzoeken
