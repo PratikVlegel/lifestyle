@@ -6,6 +6,25 @@ const view = () => $('#view');
 const ACT = {};
 let CI = null;          // check-in concept
 const CI_DRAFTS = new Map();
+const ciDraftKey = (rid, k) => 'vd-ci-draft-' + rid + '/' + k;
+function rememberCheckinDraft() {
+  if (!CI) return;
+  CI_DRAFTS.set(CI.rid + '/' + CI.k, CI);
+  try { sessionStorage.setItem(ciDraftKey(CI.rid, CI.k), JSON.stringify(CI)); } catch (_) { /* concept blijft in geheugen */ }
+}
+function loadCheckinDraft(rid, k) {
+  const cached = CI_DRAFTS.get(rid + '/' + k);
+  if (cached) return cached;
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(ciDraftKey(rid, k)));
+    if (draft && draft.rid === rid && draft.k === k && draft.f && draft.items && draft.ans) return draft;
+  } catch (_) { /* ongeldige of onbereikbare opslag */ }
+  return null;
+}
+function clearCheckinDraft(rid, k) {
+  CI_DRAFTS.delete(rid + '/' + k);
+  try { sessionStorage.removeItem(ciDraftKey(rid, k)); } catch (_) { /* browseropslag niet beschikbaar */ }
+}
 let PREP = null;        // mealprep-concept
 let PERIOD = 30;        // KPI-periode
 let PICK_CB = null;     // callback van de itemkiezer
@@ -395,8 +414,8 @@ function renderCheckin(rid, dateKey) {
   const r = DB.reminders.find(x => x.id === rid) || { id: 'vrij', label: 'Iets noteren', time: nowTime(), kind: 'vrij' };
   const k = dateKey || (new Date().getHours() < 4 ? addDays(todayKey(), -1) : todayKey());
   if (!CI || CI.rid !== r.id || CI.k !== k) {
-    if (CI) CI_DRAFTS.set(CI.rid + '/' + CI.k, CI);
-    CI = CI_DRAFTS.get(r.id + '/' + k) || newCheckin(r, k);
+    if (CI) rememberCheckinDraft();
+    CI = loadCheckinDraft(r.id, k) || newCheckin(r, k);
   }
   const day = getDay(k);
   let h = header(reminderDisplayLabel(r.label), fmtDay(k, true) + ' · ' + r.time, true);
@@ -515,10 +534,11 @@ function drinks() {
 function ciInput(el) {
   const f = el.dataset.ci;
   CI.f[f] = el.type === 'number' ? (el.value === '' ? undefined : Number(el.value.replace(',', '.'))) : el.value;
+  rememberCheckinDraft();
   if (f === 'slot') renderCheckin(CI.rid, CI.k);
   if (f === 'alcohol') { const show = Number(el.value) > 0; if (show !== !!document.querySelector('[data-ci="alcoholNote"]')) { const y = scrollY; renderCheckin(CI.rid, CI.k); scrollTo(0, y); const n = document.querySelector('[data-ci="alcohol"]'); if (n) { n.focus(); } } }
 }
-function rerenderCI() { const y = scrollY; renderCheckin(CI.rid, CI.k); scrollTo(0, y); }
+function rerenderCI() { rememberCheckinDraft(); const y = scrollY; renderCheckin(CI.rid, CI.k); scrollTo(0, y); }
 ACT.ciNicotine = el => {
   const v = el.dataset.v;
   if (v === 'unknown') CI.f.nicotineForms = '?';
@@ -606,7 +626,7 @@ ACT.ciSave = () => {
   if (!save()) return;
   const kc = dayNutr(d, 'kcal');
   toast(kc ? trf('Bewaard. Vandaag {sign}{kcal} kcal (ruwe schatting).', { sign: kc.lb ? '≥ ' : '≈ ', kcal: fmtNum(kc.v) }) : tr('Bewaard.'));
-  CI_DRAFTS.delete(CI.rid + '/' + CI.k);
+  clearCheckinDraft(CI.rid, CI.k);
   CI = null;
   go('#/');
 };
@@ -1623,7 +1643,7 @@ function tickReminders() {
 }
 
 /* ================= start ================= */
-const APP_VERSION = '1.19.10';
+const APP_VERSION = '1.19.11';
 function boot() {
   flushPushCleanup();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(() => refreshWebPushSchedule(true)).catch(e => console.warn(e));

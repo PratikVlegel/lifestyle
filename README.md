@@ -64,6 +64,7 @@ Een JSON-back-up bevat persoonlijke dagboek- en appgegevens. De export laat de A
 
 ## Wijzigingen
 
+- **vd-1.19.11**: onbewaarde check-ins blijven per datum binnen dezelfde browsersessie ook na paginavernieuwing beschikbaar. Na succesvol bewaren wordt het concept gewist.
 - **vd-1.19.10**: check-innotities hebben dezelfde limiet van 4000 tekens als dagboeknotities. Te lange notities worden vóór opslag afgewezen.
 - **vd-1.19.9**: nieuwe datumlabels en uitleg in het dagboek zijn ook vertaald voor Engels, Frans en Duits. De cacheversie van het taalbestand is bijgewerkt.
 - **vd-1.19.8**: onbewaarde dagboekvelden blijven binnen dezelfde browsersessie ook na een paginavernieuwing staan. Na bewaren of verwijderen wordt dat tijdelijke concept gewist.
