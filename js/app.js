@@ -8,6 +8,27 @@ let CI = null;          // check-in concept
 let PREP = null;        // mealprep-concept
 let PERIOD = 30;        // KPI-periode
 let PICK_CB = null;     // callback van de itemkiezer
+const DAY_DRAFTS = new Map(); // Niet-bewaarde velden overleven knoppen en schermwissels.
+function rememberDayDraft() {
+  const match = location.hash.match(/^#\/dag\/(\d{4}-\d{2}-\d{2})$/);
+  if (!match) return;
+  const fields = [...document.querySelectorAll('#view [data-dk]')];
+  if (!fields.length) return;
+  DAY_DRAFTS.set(match[1], {
+    values: Object.fromEntries(fields.map(i => [i.dataset.dk, i.value])),
+    open: [...document.querySelectorAll('#view details.diary-section')].map(section => section.open)
+  });
+}
+function restoreDayDraft(k) {
+  const draft = DAY_DRAFTS.get(k);
+  if (!draft) return;
+  document.querySelectorAll('#view [data-dk]').forEach(i => {
+    if (Object.hasOwn(draft.values, i.dataset.dk)) i.value = draft.values[i.dataset.dk];
+  });
+  document.querySelectorAll('#view details.diary-section').forEach((section, index) => {
+    if (draft.open[index] !== undefined) section.open = draft.open[index];
+  });
+}
 
 /* ================= router ================= */
 function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
@@ -95,6 +116,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const el = e.target;
+  if (el.dataset.dk) rememberDayDraft();
   if (el.dataset.ci) ciInput(el);
   if (el.dataset.pp) prepInput(el);
   if (el.id === 'inglibq') renderIngLibResults(Number(el.dataset.i), el.value);
@@ -851,6 +873,7 @@ function renderDay(k) {
   if (d.done && Object.keys(d.done).length) h += '<p class="muted small">' + tr('Check-ins gedaan:') + ' ' + DB.reminders.filter(r => d.done[r.id]).map(r => reminderDisplayLabel(r.label)).join(', ') + '</p>';
   h += '<button class="link danger" data-act="delDay" data-k="' + k + '">' + tr('Hele dag verwijderen') + '</button>';
   view().innerHTML = h;
+  restoreDayDraft(k);
 }
 function supplementDiary(d, k) {
   const entries = Array.isArray(d.supplements) ? d.supplements : [];
@@ -897,7 +920,7 @@ ACT.saveDay = el => {
     d[n] = v;
   });
   if (!dayHasDiaryContent(d)) delete DB.days[el.dataset.k];
-  if (!save()) return; toast(tr('Bewaard')); render();
+  if (!save()) return; DAY_DRAFTS.delete(el.dataset.k); toast(tr('Bewaard')); renderDay(el.dataset.k);
 };
 function dayNicotineChoice(d, k) {
   let selected = Array.isArray(d.nicotineForms) ? d.nicotineForms : [];
@@ -921,7 +944,7 @@ ACT.dayNicotine = el => {
 };
 ACT.dropOverride = el => { delete getDay(el.dataset.k).kcalOverride; save(); render(); };
 ACT.delMeal = el => { const d = getDay(el.dataset.k); const m = d.meals.find(x => x.id === el.dataset.id); if (!confirm(trf('Verwijderen: {item}?', { item: m.desc || tr('item') }))) return; if (m.prepId) usePortion(m.prepId, -prepStockUse(m)); d.meals = d.meals.filter(x => x !== m); save(); render(); };
-ACT.delDay = el => { if (!confirm(trf('Hele dag {date} verwijderen?', { date: fmtDay(el.dataset.k) }))) return; delete DB.days[el.dataset.k]; save(); go('#/dagboek'); };
+ACT.delDay = el => { if (!confirm(trf('Hele dag {date} verwijderen?', { date: fmtDay(el.dataset.k) }))) return; delete DB.days[el.dataset.k]; DAY_DRAFTS.delete(el.dataset.k); save(); go('#/dagboek'); };
 ACT.editMeal = el => {
   const d = getDay(el.dataset.k); const m = d.meals.find(x => x.id === el.dataset.id);
   $('#sheet .sheet-in').innerHTML = '<div class="sheet-h"><h2>' + tr('Wijzigen') + '</h2><button class="iconbtn" data-act="closeSheet" aria-label="' + esc(tr('Sluiten')) + '">✕</button></div>' +
@@ -1579,7 +1602,7 @@ function tickReminders() {
 }
 
 /* ================= start ================= */
-const APP_VERSION = '1.19.2';
+const APP_VERSION = '1.19.4';
 function boot() {
   flushPushCleanup();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(() => refreshWebPushSchedule(true)).catch(e => console.warn(e));
