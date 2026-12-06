@@ -3460,3 +3460,53 @@ Object.assign(UI_EXTRA_TRANSLATIONS['de-DE'], {
   'Vorige dag': 'Vorheriger Tag', 'Volgende dag': 'Nächster Tag', 'Andere datum': 'Anderes Datum',
   'Laat een veld leeg als je het niet weet. Slaap = de nacht ervóór.': 'Lass ein Feld leer, wenn du es nicht weißt. Schlaf bezieht sich auf die Nacht davor.'
 });
+
+/* Privé appmeldingen via het fitnessmaatje. */
+Object.assign(UI_EXTRA_TRANSLATIONS['en-GB'], {
+  'Fitnessmaatje':'Fitness buddy','Feedback over de app':'App feedback','Vertel me wat er niet goed loopt.':'Tell me what is not working well.',
+  'Ik verzamel je vraag, bug of idee voor de beheerder. Ik geef geen automatisch antwoord. Alleen een serverbevestiging krijgt de status Ontvangen.':'I collect your question, bug or idea for the admin. I do not answer automatically. Only a server confirmation counts as Received.',
+  'Wat wil je melden?':'What would you like to report?','Je bericht':'Your message','Wat gebeurde er? Wat had je verwacht?':'What happened? What did you expect?',
+  'Schrijf geen wachtwoorden of gevoelige dagboekgegevens. Je bericht en de huidige app-pagina gaan naar Supabase; je dagboek zelf blijft lokaal.':'Do not include passwords or sensitive diary details. Your message and current app page go to Supabase; your diary stays local.',
+  'Versturen':'Send','Mijn meldingen':'My reports','Wacht op verbinding':'Waiting to send','Ontvangen':'Received','In behandeling':'In progress','Afgehandeld':'Resolved',
+  'Vraag':'Question','Bug':'Bug','Idee':'Idea','Antwoord':'Reply','Nog geen meldingen.':'No reports yet.','Opnieuw verzenden':'Retry sending',
+  'Schrijf eerst je bericht.':'Write your message first.','Je bericht is te lang.':'Your message is too long.','Er wachten al 20 meldingen op verzending. Verbind eerst met internet.':'20 reports are already waiting. Connect to the internet first.',
+  'Opslaan op dit toestel is mislukt. Kopieer je tekst en probeer opnieuw.':'Saving on this device failed. Copy your text and try again.',
+  'De servergeschiedenis kon niet geladen worden. Probeer later opnieuw.':'Server history could not be loaded. Try again later.',
+  'Appmeldingen beheren':'Manage app reports','Lees feedback en geef een status of antwoord.':'Read feedback and set a status or reply.',
+  'Appmeldingen':'App reports','Privé inbox':'Private inbox','Alleen beheerders kunnen dit zien.':'Only admins can view this.',
+  'Status':'Status','Antwoord (optioneel)':'Reply (optional)','Status bewaren':'Save status','Laden is mislukt. Controleer de verbinding.':'Loading failed. Check your connection.',
+  'Exporteer meldingen':'Export reports','De export bevat de laatste 100 meldingen. Deel het bestand alleen met iemand die deze feedback mag lezen.':'The export contains the latest 100 reports. Share it only with someone allowed to read this feedback.',
+  'Geen meldingen om te exporteren.':'No reports to export.','Meld een vraag, bug of idee en zie of het bericht is aangekomen.':'Report a question, bug or idea and see whether it arrived.'
+});
+Object.assign(UI_EXTRA_TRANSLATIONS['fr-FR'], {
+  'Fitnessmaatje':'Compagnon fitness','Feedback over de app':'Avis sur l’application','Vertel me wat er niet goed loopt.':'Dites-moi ce qui ne fonctionne pas bien.',
+  'Ik verzamel je vraag, bug of idee voor de beheerder. Ik geef geen automatisch antwoord. Alleen een serverbevestiging krijgt de status Ontvangen.':'Je transmets votre question, bug ou idée à l’administrateur. Je ne réponds pas automatiquement. Seule une confirmation du serveur vaut réception.',
+  'Wat wil je melden?':'Que souhaitez-vous signaler ?','Je bericht':'Votre message','Wat gebeurde er? Wat had je verwacht?':'Que s’est-il passé ? Qu’attendiez-vous ?',
+  'Schrijf geen wachtwoorden of gevoelige dagboekgegevens. Je bericht en de huidige app-pagina gaan naar Supabase; je dagboek zelf blijft lokaal.':'N’incluez pas de mot de passe ni de données sensibles du journal. Votre message et la page actuelle vont à Supabase ; votre journal reste local.',
+  'Versturen':'Envoyer','Mijn meldingen':'Mes signalements','Wacht op verbinding':'En attente d’envoi','Ontvangen':'Reçu','In behandeling':'En cours','Afgehandeld':'Résolu',
+  'Vraag':'Question','Bug':'Bug','Idee':'Idée','Antwoord':'Réponse','Nog geen meldingen.':'Aucun signalement.','Opnieuw verzenden':'Réessayer l’envoi',
+  'Schrijf eerst je bericht.':'Écrivez d’abord votre message.','Je bericht is te lang.':'Votre message est trop long.','Er wachten al 20 meldingen op verzending. Verbind eerst met internet.':'20 signalements sont déjà en attente. Connectez-vous d’abord à Internet.',
+  'Opslaan op dit toestel is mislukt. Kopieer je tekst en probeer opnieuw.':'L’enregistrement sur cet appareil a échoué. Copiez votre texte et réessayez.',
+  'De servergeschiedenis kon niet geladen worden. Probeer later opnieuw.':'Impossible de charger l’historique du serveur. Réessayez plus tard.',
+  'Appmeldingen beheren':'Gérer les signalements','Lees feedback en geef een status of antwoord.':'Lisez les avis et ajoutez un statut ou une réponse.',
+  'Appmeldingen':'Signalements','Privé inbox':'Boîte privée','Alleen beheerders kunnen dit zien.':'Seuls les administrateurs peuvent voir ceci.',
+  'Status':'Statut','Antwoord (optioneel)':'Réponse (facultative)','Status bewaren':'Enregistrer le statut','Laden is mislukt. Controleer de verbinding.':'Chargement impossible. Vérifiez la connexion.',
+  'Exporteer meldingen':'Exporter les signalements','De export bevat de laatste 100 meldingen. Deel het bestand alleen met iemand die deze feedback mag lezen.':'L’export contient les 100 derniers signalements. Partagez-le uniquement avec une personne autorisée à les lire.',
+  'Geen meldingen om te exporteren.':'Aucun signalement à exporter.','Meld een vraag, bug of idee en zie of het bericht is aangekomen.':'Signalez une question, un bug ou une idée et vérifiez sa réception.'
+});
+Object.assign(UI_EXTRA_TRANSLATIONS['de-DE'], {
+  'Fitnessmaatje':'Fitnessbegleiter','Feedback over de app':'App-Feedback','Vertel me wat er niet goed loopt.':'Sag mir, was nicht gut funktioniert.',
+  'Ik verzamel je vraag, bug of idee voor de beheerder. Ik geef geen automatisch antwoord. Alleen een serverbevestiging krijgt de status Ontvangen.':'Ich sammle deine Frage, deinen Fehler oder deine Idee für die Verwaltung. Ich antworte nicht automatisch. Erst die Serverbestätigung zählt als empfangen.',
+  'Wat wil je melden?':'Was möchtest du melden?','Je bericht':'Deine Nachricht','Wat gebeurde er? Wat had je verwacht?':'Was ist passiert? Was hast du erwartet?',
+  'Schrijf geen wachtwoorden of gevoelige dagboekgegevens. Je bericht en de huidige app-pagina gaan naar Supabase; je dagboek zelf blijft lokaal.':'Gib keine Passwörter oder sensiblen Tagebuchdaten ein. Deine Nachricht und die aktuelle App-Seite gehen an Supabase; dein Tagebuch bleibt lokal.',
+  'Versturen':'Senden','Mijn meldingen':'Meine Meldungen','Wacht op verbinding':'Wartet auf Versand','Ontvangen':'Empfangen','In behandeling':'In Bearbeitung','Afgehandeld':'Erledigt',
+  'Vraag':'Frage','Bug':'Fehler','Idee':'Idee','Antwoord':'Antwort','Nog geen meldingen.':'Noch keine Meldungen.','Opnieuw verzenden':'Erneut senden',
+  'Schrijf eerst je bericht.':'Schreib zuerst deine Nachricht.','Je bericht is te lang.':'Deine Nachricht ist zu lang.','Er wachten al 20 meldingen op verzending. Verbind eerst met internet.':'Es warten bereits 20 Meldungen. Verbinde dich zuerst mit dem Internet.',
+  'Opslaan op dit toestel is mislukt. Kopieer je tekst en probeer opnieuw.':'Speichern auf diesem Gerät fehlgeschlagen. Kopiere den Text und versuche es erneut.',
+  'De servergeschiedenis kon niet geladen worden. Probeer later opnieuw.':'Der Serververlauf konnte nicht geladen werden. Versuche es später erneut.',
+  'Appmeldingen beheren':'App-Meldungen verwalten','Lees feedback en geef een status of antwoord.':'Lies Feedback und ergänze Status oder Antwort.',
+  'Appmeldingen':'App-Meldungen','Privé inbox':'Privater Eingang','Alleen beheerders kunnen dit zien.':'Nur die Verwaltung kann dies sehen.',
+  'Status':'Status','Antwoord (optioneel)':'Antwort (optional)','Status bewaren':'Status speichern','Laden is mislukt. Controleer de verbinding.':'Laden fehlgeschlagen. Prüfe die Verbindung.',
+  'Exporteer meldingen':'Meldungen exportieren','De export bevat de laatste 100 meldingen. Deel het bestand alleen met iemand die deze feedback mag lezen.':'Der Export enthält die letzten 100 Meldungen. Teile ihn nur mit Personen, die dieses Feedback lesen dürfen.',
+  'Geen meldingen om te exporteren.':'Keine Meldungen zum Exportieren.','Meld een vraag, bug of idee en zie of het bericht is aangekomen.':'Melde eine Frage, einen Fehler oder eine Idee und sieh, ob sie angekommen ist.'
+});

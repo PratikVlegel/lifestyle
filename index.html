@@ -430,6 +430,9 @@ nav.tabs a.on{color:var(--accent)}
 .scanbox{position:relative}
 .scanline{position:absolute;left:8%;right:8%;top:50%;height:2px;background:#e33;box-shadow:0 0 8px #e33;opacity:.8}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;max-width:90vw;font-size:.92rem;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#feedbackPet{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:4;width:54px;height:54px;border:2px solid var(--surface);border-radius:18px;background:var(--accent);box-shadow:0 4px 14px #0003;display:grid;place-items:center;cursor:pointer}#feedbackPet[hidden]{display:none}
+.pet-face{width:30px;height:27px;border-radius:11px 11px 13px 13px;background:var(--accent-soft);position:relative;display:flex;align-items:center;justify-content:center;gap:8px}.pet-face:before,.pet-face:after{content:"";position:absolute;top:-6px;width:9px;height:10px;background:var(--accent-soft);border-radius:8px 8px 2px 2px}.pet-face:before{left:3px;transform:rotate(-18deg)}.pet-face:after{right:3px;transform:rotate(18deg)}.pet-face i{width:4px;height:5px;border-radius:50%;background:var(--accent);z-index:1}.pet-face b{position:absolute;bottom:5px;width:9px;height:5px;border-bottom:2px solid var(--accent);border-radius:50%}
+.feedback-intro{display:flex;align-items:center;gap:14px}.feedback-intro .pet-face{flex:none;transform:scale(1.55);margin:10px}.feedback-intro p{margin:4px 0 0}.feedback-row p{white-space:pre-wrap;overflow-wrap:anywhere}.feedback-row .pill{margin-left:auto}
 #offline{background:var(--lentil);color:#fff;text-align:center;font-size:.8rem;padding:3px;position:sticky;top:0;z-index:6}
 @media (max-width:370px){ .grid5{grid-template-columns:repeat(3,1fr)} .hb{grid-template-columns:84px 1fr 48px} }
 @media (max-width:430px){.evidence-grid{grid-template-columns:1fr}.plan-session{grid-template-columns:minmax(0,1fr)}.plan-session-actions{grid-template-columns:repeat(auto-fit,minmax(0,max-content));align-self:start}.plan-home .plan-head b{width:100%;margin-left:0;text-align:left}}
@@ -450,6 +453,7 @@ nav.tabs a.on{color:var(--accent)}
 <body>
 <div id="offline" hidden data-t="Offline · alles werkt, behalve AI en barcode opzoeken">Offline · alles werkt, behalve AI en barcode opzoeken</div>
 <main id="view"></main>
+<button id="feedbackPet" data-act="feedbackOpen" aria-label="Fitnessmaatje openen" hidden><span class="pet-face" aria-hidden="true"><i></i><i></i><b></b></span></button>
 <nav class="tabs" aria-label="Hoofdmenu" data-t-aria="Hoofdmenu">
   <a href="#/" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="Vandaag">Vandaag</span></a>
   <a href="#/dagboek" data-tab="dagboek"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg><span data-t="Dagboek">Dagboek</span></a>
@@ -462,13 +466,14 @@ nav.tabs a.on{color:var(--accent)}
 <div id="toast" hidden role="status"></div>
 <script defer src="js/config.js"></script>
 <script defer src="js/store.js?v=1.19.3"></script>
-<script defer src="js/i18n.js?v=1.19.9"></script>
+<script defer src="js/i18n.js?v=1.20.0"></script>
 <script defer src="js/migrate.js"></script>
 <script defer src="js/charts.js?v=1.19.1"></script>
 <script defer src="js/insights.js?v=1.19.2"></script>
 <script defer src="js/ocr.js?v=1.19.1"></script>
 <script defer src="js/cloud.js"></script>
-<script defer src="js/app.js?v=1.19.13"></script>
+<script defer src="js/app.js?v=1.20.0"></script>
+<script defer src="js/feedback.js?v=1.20.0"></script>
 <script defer src="js/home-setup.js?v=1.18.0"></script>
 <script defer src="js/push.js?v=1.10.75"></script>
 <script defer src="js/library.js?v=1.19.1"></script>

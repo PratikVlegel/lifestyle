@@ -89,8 +89,9 @@ function render() {
   const [page, a, b] = h.split('/');
   if (needsInvite()) return renderInvite();
   if (!DB.intakeDone && page !== 'intake') return go('#/intake');
-  document.querySelectorAll('nav.tabs a').forEach(el => el.classList.toggle('on', el.dataset.tab === (page || 'home') || (el.dataset.tab === 'dagboek' && page === 'dag') || (el.dataset.tab === 'preps' && ['prep', 'bieb', 'recepten', 'recept', 'lijst'].includes(page)) || (el.dataset.tab === 'inzicht' && ['week', 'experimenten', 'rapport', 'stemming', 'cycle'].includes(page)) || (el.dataset.tab === 'schemas' && ['schemas', 'schema', 'train', 'train-custom', 'train-community', 'train-shared', 'train-community-exercises', 'exercise-community', 'exercise-share', 'schema-bewerken'].includes(page)) || (el.dataset.tab === 'meer' && ['meer', 'uitnodigen', 'community-kpi', 'community-profiel'].includes(page)) || (el.dataset.tab === 'home' && ['kpi', 'checkin', 'ontdek', 'omtrek'].includes(page))));
+  document.querySelectorAll('nav.tabs a').forEach(el => el.classList.toggle('on', el.dataset.tab === (page || 'home') || (el.dataset.tab === 'dagboek' && page === 'dag') || (el.dataset.tab === 'preps' && ['prep', 'bieb', 'recepten', 'recept', 'lijst'].includes(page)) || (el.dataset.tab === 'inzicht' && ['week', 'experimenten', 'rapport', 'stemming', 'cycle'].includes(page)) || (el.dataset.tab === 'schemas' && ['schemas', 'schema', 'train', 'train-custom', 'train-community', 'train-shared', 'train-community-exercises', 'exercise-community', 'exercise-share', 'schema-bewerken'].includes(page)) || (el.dataset.tab === 'meer' && ['meer', 'uitnodigen', 'community-kpi', 'community-profiel', 'feedback', 'feedback-admin'].includes(page)) || (el.dataset.tab === 'home' && ['kpi', 'checkin', 'ontdek', 'omtrek'].includes(page))));
   $('nav.tabs').hidden = page === 'intake';
+  $('#feedbackPet').hidden = page === 'intake' || page === 'feedback' || page === 'feedback-admin' || !DB.settings.member;
   window.scrollTo(0, 0);
   try {
     switch (page || 'home') {
@@ -109,6 +110,8 @@ function render() {
       case 'stemming': return renderMoodModule();
       case 'cycle': return renderCycleModule();
       case 'meer': return renderMore(a);
+      case 'feedback': return renderAppFeedback();
+      case 'feedback-admin': return renderFeedbackAdmin();
       case 'train': return renderTrainingPlan();
       case 'schemas': return renderTrainingHub();
       case 'train-custom': return renderCustomTrainingBuilder();
@@ -1271,6 +1274,8 @@ function mdLite(t) {
 /* ================= meer / instellingen ================= */
 function renderMore(sub) {
   let h = header('Meer', '');
+  h += '<a class="card fb wk" href="#/feedback"><b>' + tr('Fitnessmaatje') + '</b><p class="small">' + tr('Meld een vraag, bug of idee en zie of het bericht is aangekomen.') + '</p></a>';
+  if (DB.settings.admin) h += '<a class="card fb wk" href="#/feedback-admin"><b>' + tr('Appmeldingen beheren') + '</b><p class="small">' + tr('Lees feedback en geef een status of antwoord.') + '</p></a>';
   h += '<a class="card fb wk" href="#/community-kpi/weekly"><b>' + tr('Community-KPI’s') + '</b><p class="small">' + tr('Vergelijk vrijwillig gedeelde stappen en beweegminuten met andere leden.') + '</p></a>';
   h += '<a class="card fb wk" href="#/community-profiel"><b>' + tr('Communitynaam instellen') + '</b><p class="small">' + tr('Kies de naam die bij jouw gedeelde recepten, beoordelingen, schema’s en cijfers verschijnt.') + '</p></a>';
   const lang = currentLocale();
@@ -1649,7 +1654,7 @@ function tickReminders() {
 }
 
 /* ================= start ================= */
-const APP_VERSION = '1.19.13';
+const APP_VERSION = '1.20.0';
 function boot() {
   flushPushCleanup();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(() => refreshWebPushSchedule(true)).catch(e => console.warn(e));
