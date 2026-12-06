@@ -127,6 +127,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset.change === 'openDate') ACT.openDate(el);
+  if (el.dataset.change === 'dayDate') ACT.dayDate(el);
   if (el.dataset.ci && (el.type === 'checkbox' || el.tagName === 'SELECT')) ciInput(el);
   if (el.dataset.pp && el.tagName === 'SELECT') prepInput(el);
   if (el.dataset.communityFilter === 'recipes') renderCommunityRecipes();
@@ -849,12 +850,14 @@ ACT.chooseDiaryDate = () => {
   catch (_) { input.focus(); input.click(); }
 };
 ACT.openDate = el => { DIARY_DATE = el.value || ''; };
+ACT.dayDate = el => { if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) go('#/dag/' + el.value); };
 
 function renderDay(k) {
   const d = getDay(k) || {};
   const hasWellbeing = ['mood','energy','stress'].some(n => isValidDailyRating(d[n])) || !!d.moodNote;
   const hasNumbers = ['weight','sleepH','steps','waterMl','caffeine','alcohol','softDrinkServings','sweetsServings','cpap','vape','notes'].some(n => d[n] !== undefined && d[n] !== null && d[n] !== '') || d.nicotineForms !== undefined;
   let h = header(fmtDay(k, true), 'Alles van deze dag', true);
+  h += '<div class="inrow wrap diary-day-nav"><a class="chip" href="#/dag/' + addDays(k, -1) + '">‹ ' + tr('Vorige dag') + '</a><input type="date" value="' + esc(k) + '" data-change="dayDate" aria-label="' + esc(tr('Kies een dag')) + '"><a class="chip" href="#/dag/' + addDays(k, 1) + '">' + tr('Volgende dag') + ' ›</a></div>';
   h += mealsList(d, k, true);
   h += '<div class="day-add"><b>' + tr('Eten toevoegen') + '</b><div class="chips">' + SLOT_ORDER.map(s => '<button class="chip add" data-act="dayAdd" data-k="' + k + '" data-s="' + s + '">+ ' + tr(SLOTS[s]).toLowerCase() + '</button>').join('') + '</div></div>';
   const dayTextLimits = { moodNote: 1000, cpap: 100, notes: 4000 };
@@ -865,7 +868,7 @@ function renderDay(k) {
     f('mood', tr('Stemming'), '/10', '1') + f('energy', tr('Energie'), '/10', '1') + f('stress', tr('Stress / spanning'), '/10', '1') + '</div>' +
     f('moodNote', tr('Wat droeg bij aan hoe je je voelde? (optioneel)'), '', 'textarea') +
     '<p class="muted small">' + tr('Je stemming wordt niet automatisch met andere gegevens vergeleken. Dat kan je zelf apart inschakelen bij Stemming en gewoontes.') + '</p></details>' +
-    '<details class="card diary-section"' + (hasNumbers ? ' open' : '') + '><summary>' + tr('Cijfers en gewoontes') + '</summary><p class="muted small">' + tr('"?" = onbekend. Slaap = de nacht ervóór.') + '</p><div class="grid2">' +
+    '<details class="card diary-section"' + (hasNumbers ? ' open' : '') + '><summary>' + tr('Cijfers en gewoontes') + '</summary><p class="muted small">' + tr('Laat een veld leeg als je het niet weet. Slaap = de nacht ervóór.') + '</p><div class="grid2">' +
     f('weight', tr('Gewicht'), 'kg', '0.1') + f('sleepH', tr('Slaap'), 'u', '0.25') + f('steps', tr('Stappen'), '', '1') + f('waterMl', tr('Water'), 'l', '0.25') + f('caffeine', tr('Cafeïne'), 'shots', '1') + f('alcohol', tr('Alcohol'), 'glazen', '1') + '</div>' +
     '<p class="muted small">' + tr('Geen gebruikt? Vul 0 in; leeg betekent onbekend.') + '</p>' + f('cpap', 'CPAP', '', 'text') + dayNicotineChoice(d, k) + f('softDrinkServings', tr('Frisdrank (glazen of blikjes)'), tr('porties'), '0.5') + f('sweetsServings', tr('Snoep of zoetigheden (porties)'), tr('porties'), '0.5') + f('notes', tr('Notitie'), '', 'textarea') +
     (d.kcalOverride ? '<p class="muted small">' + tr('Kcal van deze dag komt uit een dagschatting') + ' (' + (d.kcalOverride.lb ? '≥ ' : '≈ ') + fmtNum(d.kcalOverride.v) + '). <button class="link" data-act="dropOverride" data-k="' + k + '">' + tr('Gebruik de maaltijden') + '</button></p>' : '') +
@@ -1602,7 +1605,7 @@ function tickReminders() {
 }
 
 /* ================= start ================= */
-const APP_VERSION = '1.19.4';
+const APP_VERSION = '1.19.5';
 function boot() {
   flushPushCleanup();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(() => refreshWebPushSchedule(true)).catch(e => console.warn(e));
