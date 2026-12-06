@@ -479,7 +479,12 @@ function newCheckin(r, k) {
   if (r.kind === 'vrij') f.slot = slotForNow();
   return { rid: r.id, kind: r.kind, k, time: r.kind === 'vrij' ? nowTime() : r.time, f, items: {}, ans: {}, glasses: 0, shots: 0, hunger: Object.assign({}, (day && day.hunger) || {}) };
 }
-ACT.ciAct = () => openActivitySheet(CI.k, a => { const d = getDay(CI.k, true); d.activities = (d.activities || []).concat(a); save(); rerenderCI(); });
+ACT.ciAct = () => openActivitySheet(CI.k, a => {
+  const d = getDay(CI.k, true);
+  d.activities = (d.activities || []).concat(a);
+  if (!save()) { d.activities.pop(); return false; }
+  rerenderCI();
+});
 ACT.ciDate = el => { go('#/checkin/' + CI.rid + '/' + el.dataset.k); };
 ACT.ciDatePicker = el => { if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) go('#/checkin/' + CI.rid + '/' + el.value); };
 
@@ -1643,7 +1648,7 @@ function tickReminders() {
 }
 
 /* ================= start ================= */
-const APP_VERSION = '1.19.11';
+const APP_VERSION = '1.19.12';
 function boot() {
   flushPushCleanup();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(() => refreshWebPushSchedule(true)).catch(e => console.warn(e));
