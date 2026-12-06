@@ -437,7 +437,7 @@ function renderCheckin(rid, dateKey) {
     h += expQuestionHtml();
     h += '<div class="card"><h3>' + tr('Andere activiteiten vandaag?') + '</h3><p class="muted small">' + tr('Fietsen, fitness, zwemmen, padel… Wandelen telt al mee via je stappen.') + '</p>' + activitiesHtml(getDay(CI.k), CI.k, true) + '<button class="chip add" data-act="ciAct">+ ' + tr('activiteit') + '</button></div>';
     h += slotBlock('na', 'Iets gegeten of gedronken na het avondeten?');
-    h += '<label class="fld card"><span>' + tr('Notitie voor vandaag (optioneel)') + '</span><textarea data-ci="notes" rows="2">' + esc(CI.f.notes || '') + '</textarea></label>';
+    h += '<label class="fld card"><span>' + tr('Notitie voor vandaag (optioneel)') + '</span><textarea data-ci="notes" rows="2" maxlength="4000">' + esc(CI.f.notes || '') + '</textarea></label>';
   } else {
     h += '<label class="fld card"><span>' + tr('Moment') + '</span><select data-ci="slot">' + SLOT_ORDER.map(s => '<option value="' + s + '"' + (CI.f.slot === s ? ' selected' : '') + '>' + tr(SLOTS[s]) + '</option>').join('') + '</select></label>';
     h += slotBlock(CI.f.slot || slotForNow(), 'Wat at of dronk je?');
@@ -548,7 +548,7 @@ ACT.ciDelItem = el => { const s = el.dataset.s; CI.items[s].splice(Number(el.dat
 ACT.ciAdd = el => { const s = el.dataset.s; openPicker(items => { CI.items[s] = (CI.items[s] || []).concat(items); CI.ans[s] = undefined; rerenderCI(); }); };
 
 ACT.ciSave = () => {
-  for (const [field, limit] of [['moodNote', 1000], ['alcoholNote', 200]]) {
+  for (const [field, limit] of [['moodNote', 1000], ['alcoholNote', 200], ['notes', 4000]]) {
     const value = CI.f[field];
     if (typeof value === 'string' && value.length > limit) {
       toast(trf('Tekst mag maximaal {count} tekens bevatten.', { count: limit }));
@@ -1623,7 +1623,7 @@ function tickReminders() {
 }
 
 /* ================= start ================= */
-const APP_VERSION = '1.19.9';
+const APP_VERSION = '1.19.10';
 function boot() {
   flushPushCleanup();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(() => refreshWebPushSchedule(true)).catch(e => console.warn(e));
