@@ -1,0 +1,30 @@
+# UI- en invoeraudit
+
+Status: 6 december 2026. De app is lokaal in Chromium getest met een lege testopslag; persoonlijke back-ups en productiegegevens zijn niet gebruikt.
+
+## Hersteld
+
+- Bij terugwerkend invullen verdwenen onbewaarde cijfers na een nicotinekeuze. Dagboekvelden blijven nu als concept beschikbaar bij hertekenen, supplementacties, navigatie en een paginavernieuwing binnen dezelfde browsersessie. Bewaren en verwijderen wissen het concept.
+- Een geopende dag had geen directe datumkeuze. Vorige/volgende dag en een datumveld zijn toegevoegd; op mobiel blijven ze op één regel.
+- De cijferuitleg stelde ten onrechte dat `?` in een numeriek veld kon. Leeg betekent nu expliciet onbekend.
+- Check-ins konden alleen naar vandaag of gisteren springen. Een datumveld laat een eerdere dag kiezen; concepten blijven per check-in en datum in het geheugen tijdens het wisselen.
+- Een mislukte opslag kon in de check-in toch als bewaard worden gemeld. De succesmelding volgt nu alleen op een geslaagde opslag.
+- Check-innotities hadden geen grens die overeenkwam met de dagboeknotitie. Beide accepteren maximaal 4000 tekens.
+- De nieuwe UI-teksten zijn vertaald voor Nederlands, Engels, Frans en Duits.
+
+## Uitgevoerde controles
+
+- In een browser: gewicht, slaap en notitie invullen voor een eerdere dag; Vape kiezen; supplementactie uitvoeren; van scherm wisselen; bewaren; herladen. De waarden bleven behouden.
+- In een browser: een onbewaard dagboekconcept na herladen terugzien.
+- In een browser: check-in met slaap, notitie en nicotine invullen; tussen twee eerdere datums wisselen; concept terugzien.
+- In een browser: een check-innotitie van 4001 tekens wordt geweigerd.
+- Breedtecheck op 320, 390 en 768 pixels voor dagboek en check-in: geen horizontale overflow.
+- `node --check` voor gewijzigde JavaScriptbestanden en `git diff --check` vóór commits.
+
+## Nog te onderzoeken
+
+- De tijdelijke check-inconcepten zijn alleen in het geheugen beschikbaar; een paginavernieuwing wist ze. Dagboekconcepten blijven wel binnen dezelfde browsersessie bestaan.
+- Uitgebreide handmatige bediening op Android en iOS, inclusief toetsenbord en schermlezer, is nog niet uitgevoerd.
+- Overige invoerschermen zoals mealprep, training en community verdienen een afzonderlijke interactieronde.
+
+In de appcode en tekstbestanden zijn geen PMA-merkreferenties gevonden. De mapnaam buiten de repository is nog `PMA_Lifestyle`.
