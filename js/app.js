@@ -1017,7 +1017,8 @@ ACT.saveMeal = el => {
   if (wasteBox && !!wasteBox.checked !== !!m.wasted) { const delta = setMealWaste(m, wasteBox.checked); if (delta) usePortion(m.prepId, delta); }
   m.time = $('#em_time').value; m.slot = $('#em_slot').value; m.nothing = false;
   m.kcal = num('#em_kcal'); m.protein = num('#em_protein'); m.carbs = num('#em_carbs'); m.fat = num('#em_fat'); m.fiber = num('#em_fiber'); delete m.lb;
-  save(); closeSheet(); render();
+  if (!save()) return;
+  closeSheet(); render();
 };
 
 /* ================= mealprep ================= */
@@ -1648,7 +1649,7 @@ function tickReminders() {
 }
 
 /* ================= start ================= */
-const APP_VERSION = '1.19.12';
+const APP_VERSION = '1.19.13';
 function boot() {
   flushPushCleanup();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(() => refreshWebPushSchedule(true)).catch(e => console.warn(e));

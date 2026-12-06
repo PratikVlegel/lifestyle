@@ -11,6 +11,7 @@ Status: 6 december 2026. De app is lokaal in Chromium getest met een lege testop
 - Een mislukte opslag kon in de check-in toch als bewaard worden gemeld. De succesmelding volgt nu alleen op een geslaagde opslag.
 - Check-innotities hadden geen grens die overeenkwam met de dagboeknotitie. Beide accepteren maximaal 4000 tekens.
 - Het activiteitvenster sloot vóór bevestigde opslag. Bij een opslagfout blijft het venster met ingevulde duur open; een volgende poging bewaart de activiteit één keer.
+- Het maaltijdvenster sloot eveneens vóór bevestigde opslag. Bij een opslagfout blijven de bewerkte velden open voor een nieuwe poging.
 - De nieuwe UI-teksten zijn vertaald voor Nederlands, Engels, Frans en Duits.
 
 ## Uitgevoerde controles
@@ -21,6 +22,7 @@ Status: 6 december 2026. De app is lokaal in Chromium getest met een lege testop
 - In een browser: een onbewaarde check-in na herladen terugzien.
 - In een browser: mealprepnaam, porties en ingrediëntgegevens blijven staan na het toevoegen van een ingrediënt.
 - In een browser: een geforceerde opslagfout in het activiteitvenster, zowel vanuit een dag als vanuit een check-in, houdt de invoer open; opnieuw bewaren slaagt zonder dubbele activiteit.
+- In een browser: een geforceerde opslagfout in de maaltijdbewerker houdt het venster open; opnieuw bewaren slaagt.
 - In een browser: een check-innotitie van 4001 tekens wordt geweigerd.
 - Breedtecheck op 320, 390 en 768 pixels voor dagboek en check-in: geen horizontale overflow.
 - `node --check` voor gewijzigde JavaScriptbestanden en `git diff --check` vóór commits.
