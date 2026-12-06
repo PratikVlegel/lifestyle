@@ -87,11 +87,12 @@ function render() {
   applyPersonalSettings();
   const h = location.hash.replace(/^#\/?/, '');
   const [page, a, b] = h.split('/');
-  if (needsInvite()) return renderInvite();
+  const inviteRequired = needsInvite();
+  $('#feedbackPet').hidden = inviteRequired || page === 'intake' || page === 'feedback' || page === 'feedback-admin' || !DB.settings.member;
+  if (inviteRequired) return renderInvite();
   if (!DB.intakeDone && page !== 'intake') return go('#/intake');
   document.querySelectorAll('nav.tabs a').forEach(el => el.classList.toggle('on', el.dataset.tab === (page || 'home') || (el.dataset.tab === 'dagboek' && page === 'dag') || (el.dataset.tab === 'preps' && ['prep', 'bieb', 'recepten', 'recept', 'lijst'].includes(page)) || (el.dataset.tab === 'inzicht' && ['week', 'experimenten', 'rapport', 'stemming', 'cycle'].includes(page)) || (el.dataset.tab === 'schemas' && ['schemas', 'schema', 'train', 'train-custom', 'train-community', 'train-shared', 'train-community-exercises', 'exercise-community', 'exercise-share', 'schema-bewerken'].includes(page)) || (el.dataset.tab === 'meer' && ['meer', 'uitnodigen', 'community-kpi', 'community-profiel', 'feedback', 'feedback-admin'].includes(page)) || (el.dataset.tab === 'home' && ['kpi', 'checkin', 'ontdek', 'omtrek'].includes(page))));
   $('nav.tabs').hidden = page === 'intake';
-  $('#feedbackPet').hidden = page === 'intake' || page === 'feedback' || page === 'feedback-admin' || !DB.settings.member;
   window.scrollTo(0, 0);
   try {
     switch (page || 'home') {

@@ -3463,7 +3463,7 @@ Object.assign(UI_EXTRA_TRANSLATIONS['de-DE'], {
 
 /* Privé appmeldingen via het fitnessmaatje. */
 Object.assign(UI_EXTRA_TRANSLATIONS['en-GB'], {
-  'Fitnessmaatje':'Fitness buddy','Feedback over de app':'App feedback','Vertel me wat er niet goed loopt.':'Tell me what is not working well.',
+  'Fitnessmaatje':'Fitness buddy','Fitnessmaatje openen':'Open fitness buddy','Feedback over de app':'App feedback','Vertel me wat er niet goed loopt.':'Tell me what is not working well.',
   'Ik verzamel je vraag, bug of idee voor de beheerder. Ik geef geen automatisch antwoord. Alleen een serverbevestiging krijgt de status Ontvangen.':'I collect your question, bug or idea for the admin. I do not answer automatically. Only a server confirmation counts as Received.',
   'Wat wil je melden?':'What would you like to report?','Je bericht':'Your message','Wat gebeurde er? Wat had je verwacht?':'What happened? What did you expect?',
   'Schrijf geen wachtwoorden of gevoelige dagboekgegevens. Je bericht en de huidige app-pagina gaan naar Supabase; je dagboek zelf blijft lokaal.':'Do not include passwords or sensitive diary details. Your message and current app page go to Supabase; your diary stays local.',
@@ -3479,7 +3479,7 @@ Object.assign(UI_EXTRA_TRANSLATIONS['en-GB'], {
   'Geen meldingen om te exporteren.':'No reports to export.','Meld een vraag, bug of idee en zie of het bericht is aangekomen.':'Report a question, bug or idea and see whether it arrived.'
 });
 Object.assign(UI_EXTRA_TRANSLATIONS['fr-FR'], {
-  'Fitnessmaatje':'Compagnon fitness','Feedback over de app':'Avis sur l’application','Vertel me wat er niet goed loopt.':'Dites-moi ce qui ne fonctionne pas bien.',
+  'Fitnessmaatje':'Compagnon fitness','Fitnessmaatje openen':'Ouvrir le compagnon fitness','Feedback over de app':'Avis sur l’application','Vertel me wat er niet goed loopt.':'Dites-moi ce qui ne fonctionne pas bien.',
   'Ik verzamel je vraag, bug of idee voor de beheerder. Ik geef geen automatisch antwoord. Alleen een serverbevestiging krijgt de status Ontvangen.':'Je transmets votre question, bug ou idée à l’administrateur. Je ne réponds pas automatiquement. Seule une confirmation du serveur vaut réception.',
   'Wat wil je melden?':'Que souhaitez-vous signaler ?','Je bericht':'Votre message','Wat gebeurde er? Wat had je verwacht?':'Que s’est-il passé ? Qu’attendiez-vous ?',
   'Schrijf geen wachtwoorden of gevoelige dagboekgegevens. Je bericht en de huidige app-pagina gaan naar Supabase; je dagboek zelf blijft lokaal.':'N’incluez pas de mot de passe ni de données sensibles du journal. Votre message et la page actuelle vont à Supabase ; votre journal reste local.',
@@ -3495,7 +3495,7 @@ Object.assign(UI_EXTRA_TRANSLATIONS['fr-FR'], {
   'Geen meldingen om te exporteren.':'Aucun signalement à exporter.','Meld een vraag, bug of idee en zie of het bericht is aangekomen.':'Signalez une question, un bug ou une idée et vérifiez sa réception.'
 });
 Object.assign(UI_EXTRA_TRANSLATIONS['de-DE'], {
-  'Fitnessmaatje':'Fitnessbegleiter','Feedback over de app':'App-Feedback','Vertel me wat er niet goed loopt.':'Sag mir, was nicht gut funktioniert.',
+  'Fitnessmaatje':'Fitnessbegleiter','Fitnessmaatje openen':'Fitnessbegleiter öffnen','Feedback over de app':'App-Feedback','Vertel me wat er niet goed loopt.':'Sag mir, was nicht gut funktioniert.',
   'Ik verzamel je vraag, bug of idee voor de beheerder. Ik geef geen automatisch antwoord. Alleen een serverbevestiging krijgt de status Ontvangen.':'Ich sammle deine Frage, deinen Fehler oder deine Idee für die Verwaltung. Ich antworte nicht automatisch. Erst die Serverbestätigung zählt als empfangen.',
   'Wat wil je melden?':'Was möchtest du melden?','Je bericht':'Deine Nachricht','Wat gebeurde er? Wat had je verwacht?':'Was ist passiert? Was hast du erwartet?',
   'Schrijf geen wachtwoorden of gevoelige dagboekgegevens. Je bericht en de huidige app-pagina gaan naar Supabase; je dagboek zelf blijft lokaal.':'Gib keine Passwörter oder sensiblen Tagebuchdaten ein. Deine Nachricht und die aktuelle App-Seite gehen an Supabase; dein Tagebuch bleibt lokal.',

@@ -2,10 +2,16 @@
 'use strict';
 
 const FEEDBACK_QUEUE_KEY = 'vd-feedback-queue-v1';
+const FEEDBACK_RECEIPTS_KEY = 'vd-feedback-receipts-v1';
 let FEEDBACK_SOURCE = '', FEEDBACK_TEXT = '', FEEDBACK_KIND = 'idee', FEEDBACK_SENDING = false;
 let FEEDBACK_ADMIN_ROWS = [];
 const feedbackQueue = () => { try { const q = JSON.parse(localStorage.getItem(FEEDBACK_QUEUE_KEY) || '[]'); return Array.isArray(q) ? q.slice(0, 20) : []; } catch (_) { return []; } };
+const feedbackReceipts = () => { try { const rows = JSON.parse(localStorage.getItem(FEEDBACK_RECEIPTS_KEY) || '[]'); return Array.isArray(rows) ? rows.slice(0, 20) : []; } catch (_) { return []; } };
 function saveFeedbackQueue(q) { try { localStorage.setItem(FEEDBACK_QUEUE_KEY, JSON.stringify(q)); return true; } catch (_) { toast(tr('Opslaan op dit toestel is mislukt. Kopieer je tekst en probeer opnieuw.')); return false; } }
+function saveFeedbackReceipt(row) {
+  try { localStorage.setItem(FEEDBACK_RECEIPTS_KEY, JSON.stringify([row, ...feedbackReceipts().filter(x => x.id !== row.id)].slice(0, 20))); return true; }
+  catch (_) { return false; }
+}
 function feedbackPet() { return '<span class="pet-face" aria-hidden="true"><i></i><i></i><b></b></span>'; }
 function feedbackStatus(s) { return tr({ ontvangen: 'Ontvangen', in_behandeling: 'In behandeling', afgehandeld: 'Afgehandeld' }[s] || 'Ontvangen'); }
 function feedbackRow(row, pending) {
@@ -21,7 +27,7 @@ function renderAppFeedback() {
     '<label class="fld"><span>' + tr('Je bericht') + '</span><textarea id="feedbackText" maxlength="2000" rows="5" placeholder="' + esc(tr('Wat gebeurde er? Wat had je verwacht?')) + '">' + esc(FEEDBACK_TEXT) + '</textarea></label>' +
     '<p class="muted small">' + tr('Schrijf geen wachtwoorden of gevoelige dagboekgegevens. Je bericht en de huidige app-pagina gaan naar Supabase; je dagboek zelf blijft lokaal.') + '</p>' +
     '<button class="btn" data-act="feedbackSend"' + (FEEDBACK_SENDING ? ' disabled' : '') + '>' + tr('Versturen') + '</button></div>';
-  h += '<h2 class="sec">' + tr('Mijn meldingen') + '</h2><div id="feedbackList">' + pending.map(x => feedbackRow(x, true)).join('') + '<p class="muted">' + tr('Laden…') + '</p></div>';
+  h += '<h2 class="sec">' + tr('Mijn meldingen') + '</h2><div id="feedbackList">' + pending.map(x => feedbackRow(x, true)).join('') + feedbackReceipts().map(x => feedbackRow(x, false)).join('') + '<p class="muted">' + tr('Laden…') + '</p></div>';
   view().innerHTML = h;
   loadFeedbackHistory();
 }
@@ -51,6 +57,7 @@ async function flushFeedbackQueue() {
     for (const row of feedbackQueue()) {
       const id = await sb('/rest/v1/rpc/submit_app_feedback', { method: 'POST', body: { p_id: row.id, p_kind: row.kind, p_message: row.message, p_page: row.page } });
       if (id !== row.id) throw new Error('Geen ontvangstbevestiging');
+      if (!saveFeedbackReceipt({ ...row, status: 'ontvangen' })) break;
       if (!saveFeedbackQueue(feedbackQueue().filter(x => x.id !== row.id))) break;
     }
   } catch (e) { console.warn('feedback verzenden', e); }
@@ -65,9 +72,11 @@ async function loadFeedbackHistory() {
     catch (e) { failed = true; console.warn('feedback ophalen', e); }
   }
   if (!target.isConnected) return;
-  target.innerHTML = pending.map(x => feedbackRow(x, true)).join('') + rows.map(x => feedbackRow(x, false)).join('') +
+  const known = new Set(rows.map(x => x.id));
+  const receipts = feedbackReceipts().filter(x => !known.has(x.id));
+  target.innerHTML = pending.map(x => feedbackRow(x, true)).join('') + receipts.map(x => feedbackRow(x, false)).join('') + rows.map(x => feedbackRow(x, false)).join('') +
     (failed ? '<p class="note">' + tr('De servergeschiedenis kon niet geladen worden. Probeer later opnieuw.') + '</p>' : '') +
-    (!failed && !pending.length && !rows.length ? '<p class="card muted">' + tr('Nog geen meldingen.') + '</p>' : '') +
+    (!failed && !pending.length && !receipts.length && !rows.length ? '<p class="card muted">' + tr('Nog geen meldingen.') + '</p>' : '') +
     (pending.length ? '<button class="btn ghost" data-act="feedbackRetry">' + tr('Opnieuw verzenden') + '</button>' : '');
 }
 ACT.feedbackRetry = () => flushFeedbackQueue();
