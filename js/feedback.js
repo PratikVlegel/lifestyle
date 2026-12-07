@@ -5,6 +5,7 @@ const FEEDBACK_QUEUE_KEY = 'vd-feedback-queue-v1';
 const FEEDBACK_RECEIPTS_KEY = 'vd-feedback-receipts-v1';
 let FEEDBACK_SOURCE = '', FEEDBACK_TEXT = '', FEEDBACK_KIND = 'idee', FEEDBACK_SENDING = false;
 let FEEDBACK_ADMIN_ROWS = [];
+let FEEDBACK_ADMIN_VIEW = 'actief';
 const feedbackQueue = () => { try { const q = JSON.parse(localStorage.getItem(FEEDBACK_QUEUE_KEY) || '[]'); return Array.isArray(q) ? q.slice(0, 20) : []; } catch (_) { return []; } };
 const feedbackReceipts = () => { try { const rows = JSON.parse(localStorage.getItem(FEEDBACK_RECEIPTS_KEY) || '[]'); return Array.isArray(rows) ? rows.slice(0, 20) : []; } catch (_) { return []; } };
 function saveFeedbackQueue(q) { try { localStorage.setItem(FEEDBACK_QUEUE_KEY, JSON.stringify(q)); return true; } catch (_) { toast(tr('Opslaan op dit toestel is mislukt. Kopieer je tekst en probeer opnieuw.')); return false; } }
@@ -84,16 +85,18 @@ ACT.feedbackRetry = () => flushFeedbackQueue();
 async function renderFeedbackAdmin() {
   if (!DB.settings.admin) { view().innerHTML = header('Meldingen', '', true) + '<p class="note">' + tr('Alleen beheerders kunnen dit zien.') + '</p>'; return; }
   FEEDBACK_ADMIN_ROWS = [];
-  view().innerHTML = header('Appmeldingen', 'Privé inbox', true) + '<button class="btn ghost" data-act="feedbackExport">' + tr('Exporteer meldingen') + '</button><p class="muted small">' + tr('De export bevat de laatste 100 meldingen. Deel het bestand alleen met iemand die deze feedback mag lezen.') + '</p><div id="feedbackAdminList"><p class="muted">' + tr('Laden…') + '</p></div>';
+  view().innerHTML = header('Appmeldingen', 'Privé inbox', true) + '<div class="inrow wrap"><button class="btn ' + (FEEDBACK_ADMIN_VIEW === 'actief' ? '' : 'ghost') + '" data-act="feedbackAdminView" data-view="actief">' + tr('Actief') + '</button><button class="btn ' + (FEEDBACK_ADMIN_VIEW === 'archief' ? '' : 'ghost') + '" data-act="feedbackAdminView" data-view="archief">' + tr('Afgehandeld') + '</button><button class="btn ghost" data-act="feedbackExport">' + tr('Exporteer meldingen') + '</button></div><p class="muted small">' + tr('De export bevat de maximaal 100 getoonde meldingen. Deel het bestand alleen met iemand die deze feedback mag lezen.') + '</p><div id="feedbackAdminList"><p class="muted">' + tr('Laden…') + '</p></div>';
   const target = $('#feedbackAdminList');
   try {
     await ensureSession();
-    const rows = await sb('/rest/v1/app_feedback?select=id,kind,message,page,status,admin_reply,created_at&order=created_at.desc&limit=100', {});
+    const statusFilter = FEEDBACK_ADMIN_VIEW === 'archief' ? 'status=eq.afgehandeld' : 'status=in.(ontvangen,in_behandeling)';
+    const rows = await sb('/rest/v1/app_feedback?select=id,kind,message,page,status,admin_reply,created_at&' + statusFilter + '&order=created_at.desc&limit=100', {});
     if (!target.isConnected) return;
     FEEDBACK_ADMIN_ROWS = rows;
-    target.innerHTML = rows.length ? rows.map(row => '<article class="card feedback-row"><div class="inrow wrap"><b>' + esc(tr({ vraag: 'Vraag', bug: 'Bug', idee: 'Idee' }[row.kind] || row.kind)) + '</b><span class="pill">' + feedbackStatus(row.status) + '</span></div><p>' + esc(row.message) + '</p><small class="muted">' + esc(new Date(row.created_at).toLocaleString(currentLocale())) + (row.page ? ' · ' + esc(row.page) : '') + '</small><label class="fld"><span>' + tr('Status') + '</span><select data-feedback-status="' + row.id + '">' + [['ontvangen','Ontvangen'],['in_behandeling','In behandeling'],['afgehandeld','Afgehandeld']].map(([v,l]) => '<option value="' + v + '"' + (row.status === v ? ' selected' : '') + '>' + tr(l) + '</option>').join('') + '</select></label><label class="fld"><span>' + tr('Antwoord (optioneel)') + '</span><textarea maxlength="2000" rows="2" data-feedback-reply="' + row.id + '">' + esc(row.admin_reply || '') + '</textarea></label><button class="btn ghost" data-act="feedbackAdminSave" data-id="' + row.id + '">' + tr('Status bewaren') + '</button></article>').join('') : '<p class="card muted">' + tr('Nog geen meldingen.') + '</p>';
+    target.innerHTML = rows.length ? rows.map(row => '<article class="card feedback-row"><div class="inrow wrap"><b>' + esc(tr({ vraag: 'Vraag', bug: 'Bug', idee: 'Idee' }[row.kind] || row.kind)) + '</b><span class="pill">' + feedbackStatus(row.status) + '</span></div><p>' + esc(row.message) + '</p><small class="muted">' + esc(new Date(row.created_at).toLocaleString(currentLocale())) + (row.page ? ' · ' + esc(row.page) : '') + '</small><label class="fld"><span>' + tr('Status') + '</span><select data-feedback-status="' + row.id + '">' + [['ontvangen','Ontvangen'],['in_behandeling','In behandeling'],['afgehandeld','Afgehandeld']].map(([v,l]) => '<option value="' + v + '"' + (row.status === v ? ' selected' : '') + '>' + tr(l) + '</option>').join('') + '</select></label><label class="fld"><span>' + tr('Antwoord (optioneel)') + '</span><textarea maxlength="2000" rows="2" data-feedback-reply="' + row.id + '">' + esc(row.admin_reply || '') + '</textarea></label><button class="btn ghost" data-act="feedbackAdminSave" data-id="' + row.id + '">' + tr('Status bewaren') + '</button></article>').join('') : '<p class="card muted">' + tr(FEEDBACK_ADMIN_VIEW === 'archief' ? 'Nog geen afgehandelde meldingen.' : 'Geen actieve meldingen.') + '</p>';
   } catch (e) { console.warn('feedback beheer', e); if (target.isConnected) target.innerHTML = '<p class="note">' + tr('Laden is mislukt. Controleer de verbinding.') + '</p>'; }
 }
+ACT.feedbackAdminView = el => { if (!DB.settings.admin || !['actief', 'archief'].includes(el.dataset.view)) return; FEEDBACK_ADMIN_VIEW = el.dataset.view; renderFeedbackAdmin(); };
 ACT.feedbackAdminSave = async el => {
   const id = el.dataset.id, status = document.querySelector('[data-feedback-status="' + id + '"]')?.value;
   const reply = document.querySelector('[data-feedback-reply="' + id + '"]')?.value.trim() || null;
