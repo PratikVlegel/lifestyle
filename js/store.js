@@ -20,7 +20,7 @@ function defaultData() {
     v: 1,
     intakeDone: false,
     profile: { name: '', sex: 'm', age: null, heightCm: null, startWeight: null, activity: 'zittend', notes: '' },
-    goals: { kcal: 2000, protein: 120, fiber: 30, waterMl: 2000, stepsMin: 4000, stepsMax: 5000, sleepH: 7.5, caffeineMax: 4 },
+    goals: { kcal: 2000, protein: 120, fiber: 30, waterMl: 2000, stepsMin: 4000, stepsMax: 5000, sleepH: 7.5, caffeineMax: 4, targetWeightKg: null, targetDate: '' },
     reminders: [
       { id: 'r1', label: 'Ontbijt + weging', time: '09:00', kind: 'ontbijt', on: true },
       { id: 'r2', label: 'Lunch', time: '13:00', kind: 'lunch', on: true },
@@ -529,6 +529,8 @@ function validateImportData(obj) {
   }
   const profileRanges = { age: [1, 120], heightCm: [50, 300], startWeight: [20, 500] };
   const goalRanges = { kcal: [0, 15000], protein: [0, 1000], fiber: [0, 1000], waterMl: [0, 30000], stepsMin: [0, 200000], stepsMax: [0, 200000], sleepH: [0, 24], caffeineMax: [0, 100] };
+  if (obj.goals && obj.goals.targetWeightKg !== undefined) numeric(obj.goals.targetWeightKg, [20, 500], 'streefgewicht');
+  if (obj.goals && obj.goals.targetDate !== undefined && obj.goals.targetDate !== '' && !validDate(obj.goals.targetDate)) fail('streefdatum is ongeldig.');
   for (const [field, limit] of Object.entries({ name: 80, notes: 4000 })) {
     const value = obj.profile && obj.profile[field];
     if (value !== undefined && value !== null && (typeof value !== 'string' || value.length > limit)) fail('profiel · ' + field + ' is ongeldig of te lang.');

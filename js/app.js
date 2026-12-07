@@ -113,6 +113,7 @@ function render() {
       case 'meer': return renderMore(a);
       case 'feedback': return renderAppFeedback();
       case 'feedback-admin': return renderFeedbackAdmin();
+      case 'doelplanner': return renderGoalPlanner();
       case 'train': return renderTrainingPlan();
       case 'schemas': return renderTrainingHub();
       case 'train-custom': return renderCustomTrainingBuilder();
@@ -1276,6 +1277,7 @@ function mdLite(t) {
 function renderMore(sub) {
   let h = header('Meer', '');
   h += '<a class="card fb wk" href="#/feedback"><b>' + tr('Fitnessmaatje') + '</b><p class="small">' + tr('Meld een vraag, bug of idee en zie of het bericht is aangekomen.') + '</p></a>';
+  h += '<a class="card fb wk" href="#/doelplanner"><b>' + tr('Doelplanner') + '</b><p class="small">' + tr('Verken een streefgewicht, termijn en mogelijke dagdoelen.') + '</p></a>';
   if (DB.settings.admin) h += '<a class="card fb wk" href="#/feedback-admin"><b>' + tr('Appmeldingen beheren') + '</b><p class="small">' + tr('Lees feedback en geef een status of antwoord.') + '</p></a>';
   h += '<a class="card fb wk" href="#/community-kpi/weekly"><b>' + tr('Community-KPI’s') + '</b><p class="small">' + tr('Vergelijk vrijwillig gedeelde stappen en beweegminuten met andere leden.') + '</p></a>';
   h += '<a class="card fb wk" href="#/community-profiel"><b>' + tr('Communitynaam instellen') + '</b><p class="small">' + tr('Kies de naam die bij jouw gedeelde recepten, beoordelingen, schema’s en cijfers verschijnt.') + '</p></a>';
@@ -1655,7 +1657,7 @@ function tickReminders() {
 }
 
 /* ================= start ================= */
-const APP_VERSION = '1.20.0';
+const APP_VERSION = '1.20.1';
 function boot() {
   flushPushCleanup();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(() => refreshWebPushSchedule(true)).catch(e => console.warn(e));
