@@ -178,7 +178,7 @@ function reportGirth(periodKeys) {
       return '<td>' + (v.length > 1 ? esc(girthSigned(v[v.length - 1][f] - v[0][f])) : '–') + '</td>';
     }).join('') + '</tr>';
   }
-  return '<div class="report-scroll"><table class="report-grid"><thead><tr><th scope="col">' + tr('Dag') + '</th>' + GIRTH_FIELDS.map(f => '<th scope="col">' + esc(tr(GIRTH_LABELS[f])) + '</th>').join('') + '</tr></thead><tbody>' + rows + diff + '</tbody></table></div>' +
+  return '<div class="report-scroll" tabindex="0" role="group" aria-label="' + esc(tr('Tabel, scroll horizontaal')) + '"><table class="report-grid"><thead><tr><th scope="col">' + tr('Dag') + '</th>' + GIRTH_FIELDS.map(f => '<th scope="col">' + esc(tr(GIRTH_LABELS[f])) + '</th>').join('') + '</tr></thead><tbody>' + rows + diff + '</tbody></table></div>' +
     '<p class="small muted">' + esc(tr('In cm. “–” = niet gemeten. Taille op navelhoogte; zelf gemeten met een meetlint.')) + '</p>';
 }
 

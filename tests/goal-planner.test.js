@@ -2,21 +2,13 @@
 // Draaien met: node --test
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
+const { load: loadFiles } = require('./helpers');
 
 function load(stored) {
-  const mem = new Map(stored === undefined ? [] : [['vd-data-v1', stored]]);
-  const ctx = vm.createContext({
-    console: { warn() {}, log() {}, error() {} },
-    localStorage: { getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) },
-    ACT: {}, tr: s => s, trf: s => s, currentLocale: () => 'nl-BE', alert() {}
+  // tr/trf als identiteit: de tests controleren de berekening, niet de vertaling.
+  return loadFiles(['store.js', 'charts.js', 'insights.js', 'goal-planner.js'], stored, {
+    tr: s => s, trf: (s, v) => Object.entries(v || {}).reduce((t, [k, x]) => t.replaceAll('{' + k + '}', x), s), currentLocale: () => 'nl-BE'
   });
-  for (const file of ['store.js', 'charts.js', 'insights.js', 'goal-planner.js']) {
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', file), 'utf8'), ctx, { filename: file });
-  }
-  return { run: code => vm.runInContext(code, ctx), mem };
 }
 const profile = { age: 30, heightCm: 180, sex: 'm', activity: 'zittend' };
 function estimate(app, weight, target, inDays, opts, prof) {

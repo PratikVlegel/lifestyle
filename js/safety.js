@@ -85,3 +85,29 @@ function storageCard() {
     (isDateKey(last) ? trf('Laatste back-up: {date}.', { date: fmtDay(last) }) : tr('Je hebt nog geen back-up.')) + '</p>' +
     (use.pct >= 75 ? '<p class="note">' + tr('De opslag raakt vol. Foto’s bij mealpreps nemen het meeste plaats in. Maak een back-up en verwijder foto’s die je niet meer nodig hebt.') + '</p>' : '') + '</div>';
 }
+
+/* ---------- nieuwe versie ----------
+   Een geïnstalleerde app of een tabblad dat dagen openstaat bleef op de oude code draaien.
+   De nieuwe service worker neemt meteen over (skipWaiting); dan tonen we een knop om te vernieuwen.
+   Niet automatisch herladen: dan zou een half ingevulde check-in verloren gaan. */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  let swHadController = !!navigator.serviceWorker.controller, swLastCheck = Date.now();
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!swHadController) { swHadController = true; return; } // eerste installatie, geen update
+    showUpdateBanner();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || Date.now() - swLastCheck < 3600000) return;
+    swLastCheck = Date.now();
+    navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => { });
+  });
+}
+function showUpdateBanner() {
+  if (document.getElementById('updateBanner')) return;
+  const el = document.createElement('div');
+  el.id = 'updateBanner'; el.setAttribute('role', 'status');
+  el.innerHTML = '<span>' + esc(tr('Er is een nieuwe versie van de app.')) + '</span><button class="btn small" data-act="appReload">' + esc(tr('Vernieuwen')) + '</button><button class="iconbtn" data-act="appReloadLater" aria-label="' + esc(tr('Later')) + '">×</button>';
+  document.body.appendChild(el);
+}
+ACT.appReload = () => location.reload();
+ACT.appReloadLater = () => { const el = document.getElementById('updateBanner'); if (el) el.remove(); };

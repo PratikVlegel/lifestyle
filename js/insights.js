@@ -230,23 +230,54 @@ const AI_SYSTEM = 'Je bent een ondersteunende leefstijlcoach voor de gebruiker v
   'Verwijs bij aanhoudende somberheid, slaap- of eetproblemen vriendelijk naar diëtist, huisarts of psycholoog. ' +
   'Opbouw: 1) wat valt op (max 4 punten, met cijfers uit de data), 2) mogelijke verklaringen voor hoe de gebruiker zich voelt, 3) max 3 kleine, haalbare acties voor de komende week (voeding, stappen/activiteit, slaap). Gebruik korte alinea\'s en opsommingen met "- ".';
 
+/* ---------- Claude API ----------
+   claude-sonnet-4-5 (de oude standaard) is sinds 30 november 2026 uit dienst: elke AI-actie gaf toen een fout.
+   Oude of uitgefaseerde modelnamen worden daarom vervangen door het huidige standaardmodel.
+   Nieuwere modellen denken standaard eerst na; die denktokens tellen mee in max_tokens. Voor korte taken
+   (etiket, import) zetten we het vooraf nadenken uit met thinking: between_tools.
+   Bron: https://platform.claude.com/docs/en/claude_api_primer */
+const AI_DEFAULT_MODEL = 'claude-sonnet-5-5';
+const AI_MODELS = [['claude-sonnet-5-5', 'Sonnet 5.5 (aanbevolen)'], ['claude-haiku-5-5', 'Haiku 5.5 (sneller, goedkoper)'], ['claude-opus-5-5', 'Opus 5.5 (grondigst, duurder)']];
+const AI_RETIRED = /^claude-(3|instant|2|sonnet-4-5|sonnet-4-2025|sonnet-4$|opus-4-1|opus-4-2025|opus-4$|opus-4-5)/;
+function aiModel() {
+  const m = String(DB.settings.model || '').trim();
+  return !m || AI_RETIRED.test(m) ? AI_DEFAULT_MODEL : m;
+}
+function aiRequestBody(body, quick) {
+  const model = aiModel();
+  const out = Object.assign({ model }, body);
+  // Alleen modellen waarvan we zeker weten dat ze between_tools kennen; andere krijgen geen thinking-veld.
+  if (quick && /^claude-(sonnet|opus)-5-5/.test(model)) out.thinking = { type: 'between_tools' };
+  return out;
+}
+async function callClaude(body, quick) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': DB.settings.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify(aiRequestBody(body, quick))
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = (j.error && j.error.message) || ('Fout ' + res.status);
+    if (res.status === 404 || (res.status === 400 && /model/i.test(msg))) throw new Error(trf('Het AI-model "{model}" werkt niet (meer). Kies een ander model bij Meer → AI.', { model: aiModel() }) + ' (' + msg + ')');
+    if (res.status === 401) throw new Error(tr('Je API-sleutel werd geweigerd. Controleer hem bij Meer → AI.'));
+    throw new Error(msg);
+  }
+  if (j.stop_reason === 'max_tokens' && !(j.content || []).some(c => c.type === 'text' && c.text.trim())) throw new Error(tr('Het antwoord was te lang en werd afgebroken. Probeer het opnieuw met minder tekst.'));
+  return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n');
+}
+
 async function askAI(question) {
   const S = DB.settings;
   const userQuestion = String(question || '').trim();
   if (userQuestion.length > 2000) { const error = new Error('AI question exceeds the limit.'); error.code = 'ai_question_too_long'; throw error; }
   if (!S.apiKey) throw new Error('Geen API-sleutel ingesteld (Meer → AI).');
   if (!navigator.onLine) throw new Error('Je bent offline. De offline adviezen hierboven werken wel.');
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': S.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-    body: JSON.stringify({
-      model: S.model || 'claude-sonnet-4-5', max_tokens: 1500, system: AI_SYSTEM,
+  const txt = await callClaude({
+      max_tokens: 4000, system: AI_SYSTEM,
       messages: [{ role: 'user', content: aiContext(21) + '\n\nVRAAG: ' + (userQuestion || 'Analyseer mijn laatste 3 weken en geef advies.') }]
-    })
   });
-  const j = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((j.error && j.error.message) || ('Fout ' + res.status));
-  return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n');
+  return txt;
 }
 
 /* AI leest een etiket-foto → voedingswaarden per 100 g. */
@@ -254,20 +285,13 @@ async function aiReadLabel(file) {
   const S = DB.settings;
   if (!S.apiKey) throw new Error('Geen API-sleutel ingesteld.');
   const b64 = await downscale(file);
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': S.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-    body: JSON.stringify({
-      model: S.model || 'claude-sonnet-4-5', max_tokens: 400,
+  const txt = await callClaude({
+      max_tokens: 1000,
       messages: [{ role: 'user', content: [
         { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
         { type: 'text', text: 'Lees de voedingswaardetabel op dit etiket. Gebruik de kolom per 100 g (of 100 ml), niet de kolom per portie. Let op decimale komma\'s (bv. "2,5 g" = 2.5). Energie in kcal; staat er alleen kJ, deel dan door 4,184. "protein" = eiwitten, "carbs" = koolhydraten totaal (niet "waarvan suikers"), "fat" = vetten totaal (niet "waarvan verzadigd"), "fiber" = vezels. Antwoord ALLEEN met JSON: {"name":"productnaam of null","kcal":getal,"protein":getal,"carbs":getal,"fat":getal,"fiber":getal}. Gebruik null voor wat er niet staat. Als alleen per portie vermeld is, reken om naar 100 g als de portiegrootte vermeld is.' }
       ] }]
-    })
-  });
-  const j = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((j.error && j.error.message) || ('Fout ' + res.status));
-  const txt = (j.content || []).map(c => c.text || '').join('');
+  }, true);
   const m = txt.match(/\{[\s\S]*\}/);
   if (!m) throw new Error('Kon het etiket niet lezen.');
   const raw = JSON.parse(m[0]), out = { name: typeof raw.name === 'string' ? raw.name : null };
@@ -284,17 +308,10 @@ async function aiImportMarkdown(md) {
   const S = DB.settings;
   if (!S.apiKey) throw new Error('Geen API-sleutel ingesteld.');
   const schema = '{"profile":{"name":"","sex":"m|v","age":0,"heightCm":0,"notes":""},"goals":{"kcal":0,"stepsMin":0,"stepsMax":0},"days":{"YYYY-MM-DD":{"weight":null,"sleepH":null,"cpap":"","energy":null,"mood":null,"moodNote":"","steps":null,"waterMl":null,"caffeine":null,"alcohol":null,"nicotineForms":[],"softDrinkServings":null,"sweetsServings":null,"notes":"","kcalOverride":{"v":0,"lb":false},"meals":[{"id":"uniek","slot":"ontbijt|tussen1|lunch|tussen2|avond|na","time":"HH:MM","desc":"","kcal":null,"protein":null,"fiber":null}]}}}';
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': S.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-    body: JSON.stringify({
-      model: S.model || 'claude-sonnet-4-5', max_tokens: 16000,
+  const txt = await callClaude({
+      max_tokens: 16000,
       messages: [{ role: 'user', content: 'Zet dit voedingsdagboek om naar JSON volgens dit schema: ' + schema + '\nRegels: verzin niets; onbekend = null; slaap bij een dag = de nacht ervoor; kcalOverride enkel als er een dagtotaal staat maar geen kcal per maaltijd. Antwoord ALLEEN met de JSON.\n\n' + md.slice(0, 150000) }]
-    })
-  });
-  const j = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((j.error && j.error.message) || ('Fout ' + res.status));
-  const txt = (j.content || []).map(c => c.text || '').join('');
+  }, true);
   const m = txt.match(/\{[\s\S]*\}/);
   if (!m) throw new Error('Geen bruikbare JSON terug gekregen.');
   return JSON.parse(m[0]);

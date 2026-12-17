@@ -71,6 +71,15 @@ Een JSON-back-up bevat persoonlijke dagboek- en appgegevens. De export laat de A
 
 ## Wijzigingen
 
+- **vd-1.22.0**: AI werkt weer, sneller in andere talen, toegankelijker.
+  - AI: `claude-sonnet-4-5` is sinds 30 november 2026 uit dienst bij Anthropic, waardoor elke AI-actie faalde. Standaard nu `claude-sonnet-5-5`; oude modelnamen worden automatisch vervangen, het model kies je uit een lijst en een geweigerd model of sleutel geeft een duidelijke melding.
+  - Vertalen: `tr()` bouwde bij elke aanroep het volledige woordenboek opnieuw op. Schermen in het Engels, Frans en Duits renderen nu tot 40 keer sneller (dagboek: 248 → 6 ms op desktop).
+  - 65 ontbrekende vertalingen aangevuld; een test bewaakt voortaan dat elke tekst in de code vertaald is.
+  - Melding "nieuwe versie beschikbaar" voor een open app of tabblad; service worker geeft offline nooit meer `index.html` terug in plaats van een script.
+  - Een prep zonder voedingswaarden (oude back-up) liet het prepscherm crashen.
+  - Toegankelijkheid: labels bij herinneringen, toetsenbord-scrollbare tabellen, kleurcontrast ≥ 4,5:1 in alle paletten (licht en donker); periodekeuze in het rapport past op 320 px.
+  - Tests: `node --test` (19 tests, ook vertalingen, import en release-checks) en een GitHub Actions-workflow.
+  - `supabase/021_advisor_hardening.sql`: opvolging van de Supabase-advisors (nog niet uitgevoerd).
 - **vd-1.21.0**: gegevensveiligheid en doelplanner.
   - Een onleesbaar dagboek wordt niet meer overschreven door een leeg dagboek: de app toont een herstelscherm (ruwe gegevens bewaren, back-up terugzetten).
   - Twee open tabbladen overschrijven elkaars invoer niet meer.

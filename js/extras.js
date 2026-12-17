@@ -220,7 +220,7 @@ function reportPeriodKeys() {
   return rangeKeys(completeKey(), REP.n);
 }
 function reportPeriodPicker() {
-  let h = '<div class="seg">' + [7, 14, 30, 90].map(n => '<button class="' + (REP.mode === 'n' && REP.n === n ? 'on' : '') + '" data-act="repN" data-n="' + n + '">' + trf('{count} days', { count: n }) + '</button>').join('') +
+  let h = '<div class="seg wrap">' + [7, 14, 30, 90].map(n => '<button class="' + (REP.mode === 'n' && REP.n === n ? 'on' : '') + '" data-act="repN" data-n="' + n + '">' + trf('{count} days', { count: n }) + '</button>').join('') +
     '<button class="' + (REP.mode === 'month' ? 'on' : '') + '" data-act="repMode" data-m="month">' + tr('Maand') + '</button>' +
     '<button class="' + (REP.mode === 'range' ? 'on' : '') + '" data-act="repMode" data-m="range">' + tr('Van–tot') + '</button></div>';
   if (REP.mode === 'month') {
@@ -296,7 +296,7 @@ function reportHtml(aud, periodArg) {
         return '<tr' + (d ? '' : ' class="report-empty"') + '><th scope="row">' + esc(fmtDay(k)) + '</th>' + cols.map(([, f]) => '<td>' + (d ? esc(f(d, k)) || '–' : '–') + '</td>').join('') + '</tr>';
       }).join('');
       const marks = [A.cols.includes('kcal') && keys.some(k => DB.days[k].kcalOverride) ? tr('* = eigen dagschatting van de kcal') : '', ['kcal', 'protein', 'fiber'].some(c => A.cols.includes(c)) ? tr('≥ = niet alles is geregistreerd (ondergrens)') : '', A.cols.includes('actMin') ? tr('×? = activiteit zonder duur') : ''].filter(Boolean).join(' · ');
-      h += sec('Dagoverzicht', '<div class="report-scroll"><table class="report-grid"><thead><tr><th scope="col">' + tr('Dag') + '</th>' + cols.map(([l]) => '<th scope="col">' + esc(tr(l)) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' + '<p class="small muted">' + esc(tr('“–” = niet geregistreerd.')) + (marks ? ' ' + esc(marks) : '') + '</p>');
+      h += sec('Dagoverzicht', '<div class="report-scroll" tabindex="0" role="group" aria-label="' + esc(tr('Tabel, scroll horizontaal')) + '"><table class="report-grid"><thead><tr><th scope="col">' + tr('Dag') + '</th>' + cols.map(([l]) => '<th scope="col">' + esc(tr(l)) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' + '<p class="small muted">' + esc(tr('“–” = niet geregistreerd.')) + (marks ? ' ' + esc(marks) : '') + '</p>');
     }
     if (part === 'voeding') {
       const lbDays = keys.filter(k => { const r = dayNutr(DB.days[k], 'kcal'); return r && r.lb; }).length;
@@ -317,7 +317,7 @@ function reportHtml(aud, periodArg) {
         const meals = SLOT_ORDER.flatMap(s => (d.meals || []).filter(m => m.slot === s).map(m => '<tr><td>' + esc(tr(SLOTS[s])) + (m.time ? ' <small class="muted">' + esc(m.time) + '</small>' : '') + '</td><td>' + (m.nothing ? esc(tr('niets')) : esc(m.desc || '')) + hungerNote(d, s) + '</td><td>' + (m.nothing ? '0' : num(m.kcal)) + '</td><td>' + (m.nothing ? '0' : num(m.protein)) + '</td></tr>')).join('');
         return '<tbody>' + head + meals + '</tbody>';
       }).join('');
-      h += sec('Wat er gegeten werd', '<p class="small muted">' + tr('Only recorded meals are shown. An unlisted meal or day is unknown, not proof that nothing was eaten.') + '</p>' + (bodies ? '<div class="report-scroll"><table class="report-grid report-meals"><thead><tr><th scope="col">' + tr('Moment') + '</th><th scope="col">' + tr('Wat') + '</th><th scope="col">kcal</th><th scope="col">' + tr('Eiwit (g)') + '</th></tr></thead>' + bodies + '</table></div>' : '<p>' + tr('No meal entries were recorded in this period.') + '</p>') + '<p class="small muted">' + reportCount(mealDays.length, '{count} day with meal entries', '{count} days with meal entries') + (mealDays.some(k => DB.days[k].kcalOverride) ? ' · ' + esc(tr('* = eigen dagschatting van de kcal')) : '') + '</p>');
+      h += sec('Wat er gegeten werd', '<p class="small muted">' + tr('Only recorded meals are shown. An unlisted meal or day is unknown, not proof that nothing was eaten.') + '</p>' + (bodies ? '<div class="report-scroll" tabindex="0" role="group" aria-label="' + esc(tr('Tabel, scroll horizontaal')) + '"><table class="report-grid report-meals"><thead><tr><th scope="col">' + tr('Moment') + '</th><th scope="col">' + tr('Wat') + '</th><th scope="col">kcal</th><th scope="col">' + tr('Eiwit (g)') + '</th></tr></thead>' + bodies + '</table></div>' : '<p>' + tr('No meal entries were recorded in this period.') + '</p>') + '<p class="small muted">' + reportCount(mealDays.length, '{count} day with meal entries', '{count} days with meal entries') + (mealDays.some(k => DB.days[k].kcalOverride) ? ' · ' + esc(tr('* = eigen dagschatting van de kcal')) : '') + '</p>');
     }
     if (part === 'ritme') {
       const mealKeys = keys.filter(k => (DB.days[k].meals || []).length);
@@ -424,7 +424,7 @@ function reportGroupedSummary(colNames, periodKeys, by) {
     }).join('') + '</tr>';
   }).join('');
   const title = by === 'month' ? 'Maandgemiddelden' : 'Weekgemiddelden';
-  return '<section><h3>' + esc(tr(title)) + '</h3><div class="report-scroll"><table class="report-grid"><thead><tr><th scope="col">' + tr(by === 'month' ? 'Maand' : 'Week') + '</th><th scope="col">' + tr('Dagen') + '</th>' +
+  return '<section><h3>' + esc(tr(title)) + '</h3><div class="report-scroll" tabindex="0" role="group" aria-label="' + esc(tr('Tabel, scroll horizontaal')) + '"><table class="report-grid"><thead><tr><th scope="col">' + tr(by === 'month' ? 'Maand' : 'Week') + '</th><th scope="col">' + tr('Dagen') + '</th>' +
     cols.map(c => '<th scope="col">' + esc(tr(REPORT_COLS[c][0])) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
     '<p class="small muted">' + esc(tr('Gemiddelde over de dagen met een waarde. Voeding telt alleen volledig geregistreerde dagen.')) + '</p></section>';
 }
@@ -456,13 +456,13 @@ function reportWeight(periodKeys) {
       if (!v.length) return '';
       return '<tr><th scope="row">' + esc(reportGroupLabel(grp, by)) + '</th><td>' + esc(fmtNum(avg(v), 1)) + '</td><td>' + esc(fmtNum(Math.min(...v), 1) + ' – ' + fmtNum(Math.max(...v), 1)) + '</td><td>' + v.length + '</td></tr>';
     }).join('');
-    h += '<div class="report-scroll"><table class="report-grid"><thead><tr><th scope="col">' + tr(by === 'month' ? 'Maand' : 'Week') + '</th><th scope="col">' + tr('Gemiddeld (kg)') + '</th><th scope="col">' + tr('Laagste – hoogste') + '</th><th scope="col">' + tr('Wegingen') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    h += '<div class="report-scroll" tabindex="0" role="group" aria-label="' + esc(tr('Tabel, scroll horizontaal')) + '"><table class="report-grid"><thead><tr><th scope="col">' + tr(by === 'month' ? 'Maand' : 'Week') + '</th><th scope="col">' + tr('Gemiddeld (kg)') + '</th><th scope="col">' + tr('Laagste – hoogste') + '</th><th scope="col">' + tr('Wegingen') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   } else {
     const rows = w.slice().reverse().map((x, i, arr) => {
       const prev = arr[i + 1];
       return '<tr><th scope="row">' + esc(fmtDay(x.k, true)) + '</th><td>' + esc(fmtNum(x.v, 1)) + '</td><td>' + (prev ? esc(signed(x.v - prev.v)) : '–') + '</td></tr>';
     }).join('');
-    h += '<div class="report-scroll"><table class="report-grid"><thead><tr><th scope="col">' + tr('Dag') + '</th><th scope="col">' + tr('Gewicht (kg)') + '</th><th scope="col">' + tr('t.o.v. vorige') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    h += '<div class="report-scroll" tabindex="0" role="group" aria-label="' + esc(tr('Tabel, scroll horizontaal')) + '"><table class="report-grid"><thead><tr><th scope="col">' + tr('Dag') + '</th><th scope="col">' + tr('Gewicht (kg)') + '</th><th scope="col">' + tr('t.o.v. vorige') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
   return h;
 }

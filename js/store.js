@@ -27,7 +27,7 @@ function defaultData() {
       { id: 'r3', label: 'Avondeten', time: '19:00', kind: 'avond', on: true },
       { id: 'r4', label: 'Dagopname', time: '21:00', kind: 'dag', on: true }
     ],
-    settings: { apiKey: '', model: 'claude-sonnet-4-5', appUrl: '', notify: false, pushEnabled: false, glassMl: 250, theme: 'auto', moodInsights: false, communityName: '', language: 'nl-BE', homeFocus: 'balanced', palette: 'forest', textSize: 'normal' },
+    settings: { apiKey: '', model: 'claude-sonnet-5-5', appUrl: '', notify: false, pushEnabled: false, glassMl: 250, theme: 'auto', moodInsights: false, communityName: '', language: 'nl-BE', homeFocus: 'balanced', palette: 'forest', textSize: 'normal' },
     training: { category: 'general', goal: 'weight', level: 'beginner', access: 'no', equipment: 'none', days: ['ma', 'wo', 'vr'], timeOfDay: 'any', minutes: 45, nutritionFocus: 'none', activityGoal: 'none', weeklyActivityMinutes: 150, eventDate: '', eventName: '', comfortableRunKm: 0, weeklyRunKm: 0, currentRunDays: 0, rehabCleared: false, generated: null, plans: [], activePlanId: null },
     days: {},
     cycleTracking: { enabled: false, selectedDate: '', periodStarts: [], logs: {} },
@@ -109,6 +109,8 @@ function migrate(d) {
   out.profile = Object.assign(defaultData().profile, d.profile || {});
   out.goals = Object.assign(defaultData().goals, d.goals || {});
   out.settings = Object.assign(defaultData().settings, d.settings || {});
+  // Uitgefaseerde Claude-modellen geven alleen nog fouten (claude-sonnet-4-5 sinds 30/11/2026).
+  if (typeof out.settings.model !== 'string' || /^claude-(3|instant|2|sonnet-4-5|sonnet-4-2025|sonnet-4$|opus-4-1|opus-4-2025|opus-4$|opus-4-5)/.test(out.settings.model.trim())) out.settings.model = 'claude-sonnet-5-5';
   out.training = Object.assign(defaultData().training, d.training || {});
   out.training.days = Array.isArray(out.training.days) ? out.training.days : ['ma', 'wo', 'vr'];
   out.training.plans = Array.isArray(out.training.plans) ? out.training.plans.filter(p => p && typeof p === 'object' && typeof p.id === 'string' && Array.isArray(p.weeks) && p.weeks.length > 0 && p.weeks.every(w => w && Array.isArray(w.sessions))) : [];
@@ -140,7 +142,7 @@ function migrate(d) {
     }
   }
   out.girth = cleanGirth(d.girth);
-  out.preps = d.preps || [];
+  out.preps = Array.isArray(d.preps) ? d.preps.filter(p => p && typeof p === 'object').map(cleanPrep) : [];
   out.foods = d.foods || [];
   out.freeMeals = Array.isArray(d.freeMeals) ? d.freeMeals.filter(m => m && typeof m.desc === 'string' && m.desc.trim()).slice(0, 100) : [];
   out.ai = d.ai || [];
@@ -154,6 +156,15 @@ function migrate(d) {
   }).map(r => ({ id: r.id, label: r.label.trim(), time: r.time, kind: r.kind, on: r.on === true })) : [];
   out.reminders = reminders.length ? reminders : defaultData().reminders;
   return out;
+}
+/* Een ingrediënt zonder voedingswaarden (oude back-up, handmatige import) liet het prepscherm crashen. */
+function cleanPrep(p) {
+  p.ingredients = (Array.isArray(p.ingredients) ? p.ingredients : []).filter(g => g && typeof g === 'object').map(g => {
+    const per = g.per && typeof g.per === 'object' && !Array.isArray(g.per) ? g.per : {};
+    for (const n of ['kcal', 'protein', 'carbs', 'fat', 'fiber']) if (!Object.hasOwn(per, n)) per[n] = null;
+    return Object.assign(g, { per });
+  });
+  return p;
 }
 function save(quiet) {
   if (LOAD_FAILED) return false;
@@ -673,6 +684,7 @@ function importJSON(obj, mode) {
     const updated = new Set();
     for (const p of obj.preps || []) {
       const i = DB.preps.findIndex(x => x.id === p.id);
+      cleanPrep(p);
       if (i < 0) DB.preps.push(p);
       else if ((p.rev || 0) > (DB.preps[i].rev || 0)) {
         const left = DB.preps[i].left;            // je huidige voorraad blijft staan

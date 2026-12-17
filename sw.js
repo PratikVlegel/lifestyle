@@ -1,6 +1,6 @@
 /* Service worker: houdt de app offline beschikbaar. Verhoog VERSION bij elke update. */
-const VERSION = 'vd-1.21.0';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'js/config.js', 'js/store.js?v=1.21.0', 'js/i18n.js?v=1.21.0', 'js/ocr.js?v=1.19.1', 'js/cloud.js', 'js/feedback.js?v=1.20.0', 'js/goal-planner.js?v=1.21.0', 'js/safety.js?v=1.21.0', 'js/library.js?v=1.19.1', 'js/migrate.js', 'js/activity.js?v=1.19.12', 'js/share.js?v=1.19.1', 'js/insights2.js?v=1.19.3', 'js/mood.js?v=1.19.1', 'js/cycle.js?v=1.11.6', 'js/week.js?v=1.19.1', 'js/extras.js?v=1.19.3', 'js/girth.js?v=1.17.0', 'js/invite.js?v=1.19.1', 'js/admin.js', 'js/training.js?v=1.19.1', 'js/community-exercises.js?v=1.10.44', 'js/community-kpi.js', 'js/charts.js?v=1.19.1', 'js/insights.js?v=1.19.2', 'js/app.js?v=1.21.0', 'js/home-setup.js?v=1.18.0', 'js/push.js?v=1.10.75', 'icons/icon-192.png', 'icons/icon-512.png'];
+const VERSION = 'vd-1.22.0';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'js/config.js', 'js/store.js?v=1.22.0', 'js/i18n.js?v=1.22.0', 'js/ocr.js?v=1.19.1', 'js/cloud.js', 'js/feedback.js?v=1.20.0', 'js/goal-planner.js?v=1.21.0', 'js/safety.js?v=1.22.0', 'js/library.js?v=1.19.1', 'js/migrate.js', 'js/activity.js?v=1.19.12', 'js/share.js?v=1.19.1', 'js/insights2.js?v=1.19.3', 'js/mood.js?v=1.19.1', 'js/cycle.js?v=1.11.6', 'js/week.js?v=1.19.1', 'js/extras.js?v=1.22.0', 'js/girth.js?v=1.22.0', 'js/invite.js?v=1.19.1', 'js/admin.js', 'js/training.js?v=1.19.1', 'js/community-exercises.js?v=1.10.44', 'js/community-kpi.js', 'js/charts.js?v=1.19.1', 'js/insights.js?v=1.22.0', 'js/app.js?v=1.22.0', 'js/home-setup.js?v=1.18.0', 'js/push.js?v=1.10.75', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   // Elk bestand apart: één ontbrekend bestand mag de installatie van de worker niet laten mislukken.
@@ -12,19 +12,19 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // API's niet cachen
-  const cached = caches.open(VERSION).then(c => c.match(e.request) || c.match(e.request, { ignoreSearch: true }));
+  const exact = () => caches.open(VERSION).then(c => c.match(e.request));
+  // Alleen offline: een oudere versie van hetzelfde bestand is beter dan niets.
+  const anyVersion = () => caches.match(e.request, { ignoreSearch: true });
+  const store = res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); } return res; };
   if (e.request.mode === 'navigate') {
     // Navigations check for a new app shell; offline, fall back to the installed shell.
-    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(res => {
-      if (res.ok) caches.open(VERSION).then(c => c.put(e.request, res.clone()));
-      return res;
-    }).catch(async () => (await cached) || caches.match('index.html')));
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(store)
+      .catch(async () => (await exact()) || (await caches.match('index.html')) || (await anyVersion()) || Response.error()));
   } else {
     // Versioned assets are immutable within this shell. Serve them immediately from cache.
-    e.respondWith(cached.then(hit => hit || fetch(e.request).then(res => {
-      if (res.ok) caches.open(VERSION).then(c => c.put(e.request, res.clone()));
-      return res;
-    })).catch(() => caches.match('index.html')));
+    // Nooit index.html teruggeven voor een script of afbeelding: dat gaf een syntaxfout in plaats van een nette fout.
+    e.respondWith(exact().then(hit => hit || fetch(e.request).then(store))
+      .catch(async () => (await anyVersion()) || Response.error()));
   }
 });
 self.addEventListener('push', e => {
