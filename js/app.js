@@ -87,8 +87,10 @@ function render() {
   applyPersonalSettings();
   const h = location.hash.replace(/^#\/?/, '');
   const [page, a, b] = h.split('/');
+  if (LOAD_FAILED) return renderRecovery();
   const inviteRequired = needsInvite();
-  $('#feedbackPet').hidden = inviteRequired || page === 'intake' || page === 'feedback' || page === 'feedback-admin' || !DB.settings.member;
+  // Niet op invoerschermen: daar viel de knop over de plus- en bewaarknoppen.
+  $('#feedbackPet').hidden = inviteRequired || ['intake', 'feedback', 'feedback-admin', 'checkin', 'dag', 'prep', 'doelplanner'].includes(page) || !DB.settings.member;
   if (inviteRequired) return renderInvite();
   if (!DB.intakeDone && page !== 'intake') return go('#/intake');
   document.querySelectorAll('nav.tabs a').forEach(el => el.classList.toggle('on', el.dataset.tab === (page || 'home') || (el.dataset.tab === 'dagboek' && page === 'dag') || (el.dataset.tab === 'preps' && ['prep', 'bieb', 'recepten', 'recept', 'lijst'].includes(page)) || (el.dataset.tab === 'inzicht' && ['week', 'experimenten', 'rapport', 'stemming', 'cycle'].includes(page)) || (el.dataset.tab === 'schemas' && ['schemas', 'schema', 'train', 'train-custom', 'train-community', 'train-shared', 'train-community-exercises', 'exercise-community', 'exercise-share', 'schema-bewerken'].includes(page)) || (el.dataset.tab === 'meer' && ['meer', 'uitnodigen', 'community-kpi', 'community-profiel', 'feedback', 'feedback-admin'].includes(page)) || (el.dataset.tab === 'home' && ['kpi', 'checkin', 'ontdek', 'omtrek'].includes(page))));
@@ -213,7 +215,7 @@ function renderHome() {
     h += '<button class="due" data-act="openCheckin" data-id="' + due.id + '"><span class="due-t">' + tr('Check-in klaar') + '</span><span class="due-l">' + esc(reminderDisplayLabel(due.label)) + ' · ' + due.time + '</span><span class="due-go">' + tr('Invullen ›') + '</span></button>';
   }
   if (st.length && homeSectionOn('checkins')) h += '<div class="chips row">' + st.map(x => '<button class="chip ' + (x.done ? 'done' : x.due ? 'open' : '') + '" data-act="openCheckin" data-id="' + x.r.id + '">' + (x.done ? '✓ ' : '') + x.r.time + ' ' + esc(reminderDisplayLabel(x.r.label)) + '</button>').join('') + '</div>';
-  const cards = [girthHomeCard(), purposePromptCard(), homeSectionOn('training') ? activeTrainingHomeCard() : '', homeSectionOn('week') ? weekCard() : '', homeSectionOn('prepFeedback') ? feedbackCard() : ''].filter(Boolean);
+  const cards = [backupHomeCard(), goalHomeCard(), girthHomeCard(), purposePromptCard(), homeSectionOn('training') ? activeTrainingHomeCard() : '', homeSectionOn('week') ? weekCard() : '', homeSectionOn('prepFeedback') ? feedbackCard() : ''].filter(Boolean);
   if (cards.length) h += '<div class="home-focus-list">' + cards.join('') + '</div>';
   const quick = homeSectionOn('quick') ? homeQuickButtons() : [];
   if (quick.length) h += '<div class="quick' + (quick.length === 4 ? ' q4' : '') + '"' + (quick.length < 3 ? ' style="grid-template-columns:repeat(' + quick.length + ',1fr)"' : '') + '>' + quick.map(([act, label]) => '<button class="btn ghost" data-act="' + act + '">' + tr(label) + '</button>').join('') + '</div>';
@@ -398,7 +400,7 @@ function renderKpi(key) {
     const extra = (key === 'mood' && d.moodNote) ? ' <span class="muted">' + esc(d.moodNote) + '</span>' : (key === 'sleep' && d.cpap) ? ' <span class="muted">CPAP: ' + esc(d.cpap) + '</span>' : '';
     return '<a class="tr" href="#/dag/' + x.k + '"><span>' + fmtDay(x.k, true) + '</span><b>' + (isNum(x.v) ? (x.lb ? '≥ ' : '') + fmtNum(x.v, M.dec) : '–') + '</b>' + extra + '</a>';
   }).join('') + '</div>';
-  if (key === 'weight') h += girthWeightSection();
+  if (key === 'weight') h += goalProgressSection() + girthWeightSection();
   view().innerHTML = h;
 }
 function stat(l, v) { return '<div class="stat"><span>' + l + '</span><b>' + v + '</b></div>'; }
@@ -1318,6 +1320,7 @@ function renderMore(sub) {
     '<div class="inrow wrap"><label class="btn ghost">' + tr('Markdown-dagboek inlezen (AI)') + '<input type="file" accept=".md,.txt,text/plain,text/markdown" hidden data-chg="importMd"></label><button class="btn ghost" data-act="shareWeek">' + tr('Weeksamenvatting delen') + '</button></div>' +
     '<div class="inrow wrap"><a class="btn ghost" href="#/rapport">' + tr('Rapport voor diëtist, psycholoog, coach of arts') + '</a></div>' +
     '<button class="link" data-act="redoIntake">' + tr('Intake opnieuw doen') + '</button> · <button class="link danger" data-act="wipe">' + tr('Alles wissen') + '</button></div>';
+  h += storageCard();
   h += installCard();
   h += '<p class="muted small center">' + tr('Voedingsdagboek') + ' · ' + tr('werkt offline') + ' · ' + tr('versie') + ' ' + APP_VERSION + '</p>';
   view().innerHTML = h;
@@ -1657,7 +1660,7 @@ function tickReminders() {
 }
 
 /* ================= start ================= */
-const APP_VERSION = '1.20.1';
+const APP_VERSION = '1.21.0';
 function boot() {
   flushPushCleanup();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(() => refreshWebPushSchedule(true)).catch(e => console.warn(e));

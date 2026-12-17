@@ -17,6 +17,9 @@ Live: https://pratikvlegel.github.io/lifestyle/
 | Bestand | Wat |
 |---|---|
 | `index.html` | Opmaak en schermindeling |
+| `js/goal-planner.js` | Doelplanner: schatting, haalbare datum en voortgang tegenover de lijn naar je streefgewicht |
+| `js/safety.js` | Herstelscherm, synchronisatie tussen tabbladen, back-upherinnering, opslaggebruik |
+| `tests/` | Tests zonder afhankelijkheden: `node --test` |
 | `js/config.js` | Supabase-adres en publishable key (mag openbaar, RLS beschermt de databank) |
 | `js/store.js` | Datamodel, opslag, berekeningen |
 | `js/charts.js` | SVG-grafieken (zonder externe bibliotheken) |
@@ -68,6 +71,13 @@ Een JSON-back-up bevat persoonlijke dagboek- en appgegevens. De export laat de A
 
 ## Wijzigingen
 
+- **vd-1.21.0**: gegevensveiligheid en doelplanner.
+  - Een onleesbaar dagboek wordt niet meer overschreven door een leeg dagboek: de app toont een herstelscherm (ruwe gegevens bewaren, back-up terugzetten).
+  - Twee open tabbladen overschrijven elkaars invoer niet meer.
+  - Herinnering op Vandaag als de laatste back-up ouder is dan 30 dagen; opslaggebruik zichtbaar in Meer.
+  - Doelplanner: oordeel rustig / stevig / te zwaar met haalbare datum, extra wandelen als keuze, rekent met je werkelijke verbruik zodra er genoeg data is, voortgang op Vandaag en bij Gewicht, vertaald in EN/FR/DE.
+  - Fix: een doel bewaren verlaagt je eiwit- of vezeldoel niet meer (eiwit nu minstens 1,2 g/kg).
+  - Het Fitnessmaatje staat niet meer over de knoppen op invoerschermen.
 - **vd-1.20.0**: Fitnessmaatje voor privé appfeedback. Offline wachtrij, serverbevestiging, status en antwoord in de app, beheerinbox en JSON-export. De database-migratie is toegepast.
 - **vd-1.19.13**: de maaltijdbewerker blijft open met de ingevulde waarden wanneer opslaan mislukt, zodat opnieuw proberen mogelijk is.
 - **vd-1.19.12**: het activiteitvenster blijft open als opslaan mislukt. De duur en andere keuzes blijven beschikbaar om opnieuw te proberen; dit werkt ook voor activiteiten vanuit een check-in.

@@ -84,13 +84,22 @@ function cleanGirth(g) {
   };
 }
 
+/* Kon het opgeslagen dagboek niet gelezen worden, dan mag niets het nog overschrijven:
+   anders wist de eerste save() jaren aan gegevens. Zie renderRecovery() in safety.js. */
+const RESCUE_KEY = 'vd-data-v1-herstel';
+let LOAD_FAILED = false;
 let DB = load();
 
 function load() {
+  let raw = null;
   try {
-    const raw = localStorage.getItem(STORE_KEY);
+    raw = localStorage.getItem(STORE_KEY);
     if (raw) return migrate(JSON.parse(raw));
-  } catch (e) { console.warn('laden mislukt', e); }
+  } catch (e) {
+    console.warn('laden mislukt', e);
+    LOAD_FAILED = true;
+    try { if (raw) localStorage.setItem(RESCUE_KEY, raw); } catch (_) { /* het origineel blijft onder STORE_KEY staan */ }
+  }
   return defaultData();
 }
 function migrate(d) {
@@ -147,6 +156,7 @@ function migrate(d) {
   return out;
 }
 function save(quiet) {
+  if (LOAD_FAILED) return false;
   try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); return true; }
   catch (e) { if (!quiet) alert(tr('Opslaan mislukt. Maak een back-up via Meer → Back-up.')); console.warn('lokale opslag mislukt', e); return false; }
 }
