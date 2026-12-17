@@ -174,9 +174,16 @@ document.addEventListener('change', e => {
   if (el.dataset.chg && ACT[el.dataset.chg]) ACT[el.dataset.chg](el, e);
 });
 
-function toast(msg) {
-  const t = $('#toast'); t.textContent = tr(String(msg)); t.hidden = false;
-  clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 2600);
+/* Toon of iets lukte of misliep: groen ✓ of rood !. De toon volgt uit de (Nederlandse) brontekst,
+   of geef hem expliciet mee: toast(msg, 'ok' | 'err' | ''). */
+const TOAST_ERR = /mislukt|niet gelukt|lukte niet|fout|ongeldig|kan niet|kon niet|geweigerd|maximaal|vul eerst|kies eerst|controleer|niet beschikbaar|offline/i;
+const TOAST_OK = /bewaard|opgeslagen|toegevoegd|verwijderd|gedeeld|gekopieerd|bijgewerkt|teruggezet|ingesteld|staan aan|klaar|verstuurd|ontvangen|gemaakt/i;
+function toast(msg, tone) {
+  const src = String(msg), t = $('#toast');
+  if (tone === undefined) tone = TOAST_ERR.test(src) ? 'err' : TOAST_OK.test(src) ? 'ok' : '';
+  t.textContent = tr(src); t.className = tone || ''; t.hidden = false;
+  t.setAttribute('role', tone === 'err' ? 'alert' : 'status');
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, tone === 'err' ? 4200 : 2600);
 }
 function header(title, sub, back) {
   return '<header class="top">' + (back ? '<button class="iconbtn" data-act="back" aria-label="' + esc(tr('Terug')) + '">‹</button>' : '') +
@@ -215,7 +222,8 @@ function renderHome() {
     h += '<button class="due" data-act="openCheckin" data-id="' + due.id + '"><span class="due-t">' + tr('Check-in klaar') + '</span><span class="due-l">' + esc(reminderDisplayLabel(due.label)) + ' · ' + due.time + '</span><span class="due-go">' + tr('Invullen ›') + '</span></button>';
   }
   if (st.length && homeSectionOn('checkins')) h += '<div class="chips row">' + st.map(x => '<button class="chip ' + (x.done ? 'done' : x.due ? 'open' : '') + '" data-act="openCheckin" data-id="' + x.r.id + '">' + (x.done ? '✓ ' : '') + x.r.time + ' ' + esc(reminderDisplayLabel(x.r.label)) + '</button>').join('') + '</div>';
-  const cards = [backupHomeCard(), goalHomeCard(), girthHomeCard(), purposePromptCard(), homeSectionOn('training') ? activeTrainingHomeCard() : '', homeSectionOn('week') ? weekCard() : '', homeSectionOn('prepFeedback') ? feedbackCard() : ''].filter(Boolean);
+  // Hooguit twee kaarten tegelijk, in volgorde van belang: anders zakken je kerncijfers onder een muur van meldingen.
+  const cards = [nudgeHomeCard(), backupHomeCard(), goalHomeCard(), girthHomeCard(), purposePromptCard(), homeSectionOn('training') ? activeTrainingHomeCard() : '', homeSectionOn('week') ? weekCard() : '', homeSectionOn('prepFeedback') ? feedbackCard() : ''].filter(Boolean).filter((c, i, all) => all.length === 1 || !c.includes('plan-home-empty')).slice(0, 2);
   if (cards.length) h += '<div class="home-focus-list">' + cards.join('') + '</div>';
   const quick = homeSectionOn('quick') ? homeQuickButtons() : [];
   if (quick.length) h += '<div class="quick' + (quick.length === 4 ? ' q4' : '') + '"' + (quick.length < 3 ? ' style="grid-template-columns:repeat(' + quick.length + ',1fr)"' : '') + '>' + quick.map(([act, label]) => '<button class="btn ghost" data-act="' + act + '">' + tr(label) + '</button>').join('') + '</div>';
@@ -935,14 +943,37 @@ function renderDay(k) {
     f('moodNote', tr('Wat droeg bij aan hoe je je voelde? (optioneel)'), '', 'textarea') +
     '<p class="muted small">' + tr('Je stemming wordt niet automatisch met andere gegevens vergeleken. Dat kan je zelf apart inschakelen bij Stemming en gewoontes.') + '</p></details>' +
     '<details class="card diary-section"' + (hasNumbers ? ' open' : '') + '><summary>' + tr('Cijfers en gewoontes') + '</summary><p class="muted small">' + tr('Laat een veld leeg als je het niet weet. Slaap = de nacht ervóór.') + '</p><div class="grid2">' +
-    f('weight', tr('Gewicht'), 'kg', '0.1') + f('sleepH', tr('Slaap'), 'u', '0.25') + f('steps', tr('Stappen'), '', '1') + f('waterMl', tr('Water'), 'l', '0.25') + f('caffeine', tr('Cafeïne'), 'shots', '1') + f('alcohol', tr('Alcohol'), 'glazen', '1') + '</div>' +
-    '<p class="muted small">' + tr('Geen gebruikt? Vul 0 in; leeg betekent onbekend.') + '</p>' + f('cpap', 'CPAP', '', 'text') + dayNicotineChoice(d, k) + f('softDrinkServings', tr('Frisdrank (glazen of blikjes)'), tr('porties'), '0.5') + f('sweetsServings', tr('Snoep of zoetigheden (porties)'), tr('porties'), '0.5') + f('notes', tr('Notitie'), '', 'textarea') +
+    f('weight', tr('Gewicht'), 'kg', '0.1') + f('sleepH', tr('Slaap'), 'u', '0.25') + f('steps', tr('Stappen'), '', '1') + f('waterMl', tr('Water'), 'l', '0.25') + '</div>' +
+    dayExtraFields(d, k, f) + f('notes', tr('Notitie'), '', 'textarea') +
     (d.kcalOverride ? '<p class="muted small">' + tr('Kcal van deze dag komt uit een dagschatting') + ' (' + (d.kcalOverride.lb ? '≥ ' : '≈ ') + fmtNum(d.kcalOverride.v) + '). <button class="link" data-act="dropOverride" data-k="' + k + '">' + tr('Gebruik de maaltijden') + '</button></p>' : '') +
     '<button class="btn" data-act="saveDay" data-k="' + k + '">' + tr('Cijfers bewaren') + '</button></details>';
   if (d.done && Object.keys(d.done).length) h += '<p class="muted small">' + tr('Check-ins gedaan:') + ' ' + DB.reminders.filter(r => d.done[r.id]).map(r => reminderDisplayLabel(r.label)).join(', ') + '</p>';
   h += '<button class="link danger" data-act="delDay" data-k="' + k + '">' + tr('Hele dag verwijderen') + '</button>';
   view().innerHTML = h;
   restoreDayDraft(k);
+}
+/* Velden die je de laatste 30 dagen niet gebruikte (CPAP, nicotine, frisdrank…) staan achter "Meer velden".
+   Zo ziet iemand die alleen eet en slaapt een kort formulier; wie ze wel bijhoudt, ziet ze gewoon open. */
+const DAY_EXTRA = [
+  ['caffeine', d => d.caffeine], ['alcohol', d => d.alcohol], ['nicotine', d => Object.hasOwn(d, 'nicotineForms') || d.vape ? true : undefined],
+  ['softDrinkServings', d => d.softDrinkServings], ['sweetsServings', d => d.sweetsServings], ['cpap', d => d.cpap]
+];
+function dayFieldUsedRecently(get, k) {
+  for (let i = 0; i <= 30; i++) { const d = DB.days[addDays(k, -i)]; const v = d && get(d); if (v !== undefined && v !== null && v !== '') return true; }
+  return false;
+}
+function dayExtraFields(d, k, f) {
+  const html = {
+    caffeine: () => f('caffeine', tr('Cafeïne'), 'shots', '1'), alcohol: () => f('alcohol', tr('Alcohol'), 'glazen', '1'),
+    nicotine: () => dayNicotineChoice(d, k), softDrinkServings: () => f('softDrinkServings', tr('Frisdrank (glazen of blikjes)'), tr('porties'), '0.5'),
+    sweetsServings: () => f('sweetsServings', tr('Snoep of zoetigheden (porties)'), tr('porties'), '0.5'), cpap: () => f('cpap', 'CPAP', '', 'text')
+  };
+  const shown = DAY_EXTRA.filter(([, get]) => dayFieldUsedRecently(get, k)).map(([n]) => n);
+  const hidden = DAY_EXTRA.map(([n]) => n).filter(n => !shown.includes(n));
+  const label = { caffeine: tr('Cafeïne'), alcohol: tr('Alcohol'), nicotine: tr('Nicotine'), softDrinkServings: tr('Frisdrank'), sweetsServings: tr('Snoep'), cpap: 'CPAP' };
+  let h = shown.length ? '<p class="muted small">' + tr('Geen gebruikt? Vul 0 in; leeg betekent onbekend.') + '</p>' + shown.map(n => html[n]()).join('') : '';
+  if (hidden.length) h += '<details class="day-extra"><summary>' + trf('Meer velden: {list}', { list: hidden.map(n => label[n]).join(', ') }) + '</summary>' + (shown.length ? '' : '<p class="muted small">' + tr('Geen gebruikt? Vul 0 in; leeg betekent onbekend.') + '</p>') + hidden.map(n => html[n]()).join('') + '</details>';
+  return h;
 }
 function supplementDiary(d, k) {
   const entries = Array.isArray(d.supplements) ? d.supplements : [];
@@ -1245,18 +1276,22 @@ function renderInsights() {
   const ins = buildInsights(30).filter(i => i.cat !== 'stemming' && i.cat !== 'verbanden');
   let h = header('Inzicht en advies', 'Laatste 30 dagen · offline berekend');
   h += '<div class="inrow wrap"><a class="btn ghost" href="#/week">' + tr('Weekrapport') + '</a><a class="btn ghost" href="#/experimenten">' + tr('Experimenten') + '</a><a class="btn ghost" href="#/rapport">' + tr('Rapport maken') + '</a></div>';
-  h += '<a class="card fb" href="#/stemming"><b>' + tr('Stemming en gewoontes') + '</b><p class="small">' + tr('Bekijk stemming naast slaap, beweging en leefstijl. Alleen met jouw keuze, lokaal berekend en zonder vrije notities.') + '</p></a>';
-  if (DB.profile.sex === 'v') h += '<a class="card fb cycle-link" href="#/cycle"><b>' + tr('Cyclus en menstruatie') + '</b><p class="small">' + tr('Houd optioneel je eigen ervaringen bij en krijg steun die aansluit op wat jij registreert.') + '</p></a>';
-  h += '<div class="card tip"><b>' + tr('Tip van de dag') + '</b><p class="small">' + esc(tr(tipOfDay())) + '</p></div>';
-  h += girthInsightsHtml();
-  h += '<h2 class="sec">' + tr('Onderbouwde acties') + '</h2>' + renderEvidenceAdvice();
-  h += '<p class="muted small">' + tr('Dit zijn verbanden in je eigen cijfers, geen oorzaken en geen diagnose. Hoe meer dagen volledig ingevuld, hoe betrouwbaarder. Nieuw = sinds je laatste bezoek veranderd.') + '</p>';
   const seen = new Set(DB.settings.seenIns || []);
   ins.forEach(i => { i.sig = (i.title + '|' + i.text).length + ':' + i.title; i.isNew = seen.size > 0 && !seen.has(i.sig); });
   ins.sort((a, b) => (b.isNew - a.isNew) || ({ tip: 0, info: 1, good: 2 }[a.tone] - { tip: 0, info: 1, good: 2 }[b.tone]));
   DB.settings.seenIns = ins.map(i => i.sig); save();
-  h += ins.length ? ins.slice(0, 4).map(insightCard).join('') : '<p class="card muted">' + tr('Nog te weinig gegevens. Na een paar dagen check-ins verschijnen hier je eerste analyses.') + '</p>';
-  if (ins.length > 4) h += '<details class="card more-insights"><summary>' + trf('Meer inzichten ({count})', { count: ins.length - 4 }) + '</summary>' + ins.slice(4).map(insightCard).join('') + '</details>';
+  // Eerst wat over jóu gaat; algemene richtlijnen pas op aanvraag.
+  h += '<h2 class="sec">' + tr('Wat valt op bij jou') + '</h2>';
+  h += ins.length ? ins.slice(0, 3).map(insightCard).join('') : '<p class="card muted">' + tr('Nog te weinig gegevens. Na een paar dagen check-ins verschijnen hier je eerste analyses.') + '</p>';
+  if (ins.length > 3) h += '<details class="card more-insights"><summary>' + trf('Meer inzichten ({count})', { count: ins.length - 3 }) + '</summary>' + ins.slice(3).map(insightCard).join('') + '</details>';
+  if (ins.length) h += '<p class="muted small">' + tr('Verbanden in je eigen cijfers, geen oorzaken of diagnose.') + '</p>';
+  h += girthInsightsHtml();
+  h += '<div class="card tip"><b>' + tr('Tip van de dag') + '</b><p class="small">' + esc(tr(tipOfDay())) + '</p></div>';
+  h += '<nav class="card menu-list" aria-label="' + esc(tr('Meer inzicht')) + '">' +
+    '<a class="menu-row" href="#/stemming"><span><b>' + tr('Stemming en gewoontes') + '</b><small>' + tr('Stemming naast slaap, beweging en leefstijl') + '</small></span><span class="chev" aria-hidden="true">›</span></a>' +
+    (DB.profile.sex === 'v' ? '<a class="menu-row" href="#/cycle"><span><b>' + tr('Cyclus en menstruatie') + '</b><small>' + tr('Optioneel je eigen ervaringen bijhouden') + '</small></span><span class="chev" aria-hidden="true">›</span></a>' : '') +
+    '</nav>';
+  h += '<details class="card evidence-more"><summary>' + trf('Richtlijnen en achtergrond ({count})', { count: 11 }) + '</summary>' + renderEvidenceAdvice() + '</details>';
   h += '<h2 class="sec">' + tr('Diepere analyse met AI') + '</h2>';
   if (DB.settings.apiKey) {
     h += '<div class="card">' + aiDataDisclosure() + '<label class="fld"><span>' + tr('Vraag (optioneel)') + '</span><textarea id="aiq" rows="2" maxlength="2000" placeholder="' + tr('bv. Waarom voel ik me op woensdag zo moe?') + '"></textarea></label><button class="btn" data-act="runAI">' + tr('Analyseer mijn laatste 3 weken') + '</button><div id="aiout"></div></div>';
@@ -1676,7 +1711,7 @@ function tickReminders() {
 }
 
 /* ================= start ================= */
-const APP_VERSION = '1.22.0';
+const APP_VERSION = '1.23.0';
 function boot() {
   flushPushCleanup();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(() => refreshWebPushSchedule(true)).catch(e => console.warn(e));

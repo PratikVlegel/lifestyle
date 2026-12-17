@@ -18,6 +18,7 @@ Live: https://pratikvlegel.github.io/lifestyle/
 |---|---|
 | `index.html` | Opmaak en schermindeling |
 | `js/goal-planner.js` | Doelplanner: schatting, haalbare datum en voortgang tegenover de lijn naar je streefgewicht |
+| `js/ux.js` | Tekst inkorten met "meer", inklapbare instellingen, slimme herinnering en tikfout-controle op Vandaag |
 | `js/safety.js` | Herstelscherm, synchronisatie tussen tabbladen, back-upherinnering, opslaggebruik |
 | `tests/` | Tests zonder afhankelijkheden: `node --test` |
 | `js/config.js` | Supabase-adres en publishable key (mag openbaar, RLS beschermt de databank) |
@@ -71,6 +72,14 @@ Een JSON-back-up bevat persoonlijke dagboek- en appgegevens. De export laat de A
 
 ## Wijzigingen
 
+- **vd-1.23.0**: rustiger en sneller in gebruik.
+  - Lange alinea's tonen de eerste zin, de rest staat achter "meer" (niet op het rapport, formulieren en AI-antwoorden).
+  - Inzicht: eerst wat over jóu gaat (3 inzichten), algemene richtlijnen ingeklapt. Van ~850 naar ~180 zichtbare woorden.
+  - Meer: doorklikken als compact menu, instellingen als inklapbare groepen die open blijven terwijl je ze aanpast. Van 6.600 naar 1.200 px.
+  - Vandaag: hooguit twee kaarten tegelijk, plus één slimme herinnering: gisteren nog leeg, maaltijden zonder kcal, of een waarschijnlijke tikfout ("Klopt 3.500 kcal?", gewicht dat ineens 3 kg verspringt). Wegklikbaar per dag.
+  - Dagscherm: velden die je de laatste 30 dagen niet gebruikte (CPAP, nicotine, frisdrank…) staan achter "Meer velden".
+  - Meldingen tonen of iets lukte (groen ✓) of misliep (rood !, blijft langer staan).
+  - Fitnessmaatje kleiner, zodat het minder over de inhoud valt.
 - **vd-1.22.0**: AI werkt weer, sneller in andere talen, toegankelijker.
   - AI: `claude-sonnet-4-5` is sinds 30 november 2026 uit dienst bij Anthropic, waardoor elke AI-actie faalde. Standaard nu `claude-sonnet-5-5`; oude modelnamen worden automatisch vervangen, het model kies je uit een lijst en een geweigerd model of sleutel geeft een duidelijke melding.
   - Vertalen: `tr()` bouwde bij elke aanroep het volledige woordenboek opnieuw op. Schermen in het Engels, Frans en Duits renderen nu tot 40 keer sneller (dagboek: 248 → 6 ms op desktop).
