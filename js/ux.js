@@ -155,3 +155,18 @@ ACT.nudgeDismiss = el => {
     queueMicrotask(() => { try { foldSettings(target); clampLongText(target); } finally { busy = false; } });
   }).observe(target, { childList: true, subtree: true });
 })();
+
+/* Fitnessmaatje schuift weg terwijl je naar beneden scrolt en komt terug bij omhoog scrollen of stilstaan,
+   zodat het niet over kaarten en knoppen blijft hangen. */
+(function petAutoHide() {
+  let lastY = window.scrollY, timer = 0;
+  window.addEventListener('scroll', () => {
+    const pet = document.getElementById('feedbackPet');
+    if (!pet) return;
+    const y = window.scrollY;
+    pet.classList.toggle('away', y > lastY + 4);
+    lastY = y;
+    clearTimeout(timer);
+    timer = setTimeout(() => pet.classList.remove('away'), 1200);
+  }, { passive: true });
+})();
