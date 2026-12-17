@@ -77,8 +77,9 @@ Een JSON-back-up bevat persoonlijke dagboek- en appgegevens. De export laat de A
   - 65 ontbrekende vertalingen aangevuld; een test bewaakt voortaan dat elke tekst in de code vertaald is.
   - Melding "nieuwe versie beschikbaar" voor een open app of tabblad; service worker geeft offline nooit meer `index.html` terug in plaats van een script.
   - Een prep zonder voedingswaarden (oude back-up) liet het prepscherm crashen.
+  - Dagboek: eerdere dagen worden pas opgebouwd bij openklappen, per 60. Met drie jaar data van ~590 naar ~18 ms (trage gsm).
   - Toegankelijkheid: labels bij herinneringen, toetsenbord-scrollbare tabellen, kleurcontrast ≥ 4,5:1 in alle paletten (licht en donker); periodekeuze in het rapport past op 320 px.
-  - Tests: `node --test` (19 tests, ook vertalingen, import en release-checks) en een GitHub Actions-workflow.
+  - Tests: `node --test` (25 tests: doelplanner, opslag/import, vertalingen, datums rond zomertijd in 6 tijdzones, release-checks) en een GitHub Actions-workflow.
   - `supabase/021_advisor_hardening.sql`: opvolging van de Supabase-advisors (nog niet uitgevoerd).
 - **vd-1.21.0**: gegevensveiligheid en doelplanner.
   - Een onleesbaar dagboek wordt niet meer overschreven door een leeg dagboek: de app toont een herstelscherm (ruwe gegevens bewaren, back-up terugzetten).

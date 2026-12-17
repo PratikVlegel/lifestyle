@@ -889,9 +889,25 @@ function renderDays() {
   };
   const recent = keys.slice(0, 7), older = keys.slice(7);
   h += recent.length ? '<div class="diary-days">' + recent.map(dayRow).join('') + '</div>' : '<div class="card muted">' + tr('Je hebt nog geen dagen genoteerd. Begin met één maaltijd, stemming of slaapmoment; je hoeft niet alles in te vullen.') + '</div>';
-  if (older.length) h += '<details class="card diary-older"><summary>' + tr('Eerdere dagen') + ' <span class="muted">(' + older.length + ')</span></summary><div class="diary-days diary-days-older">' + older.map(dayRow).join('') + '</div></details>';
+  // Eerdere dagen pas opbouwen bij openklappen en per 60: met drie jaar dagboek kostte dit scherm anders ~0,6 s op een gsm.
+  DIARY_OLDER = { keys: older, shown: 0, row: dayRow };
+  if (older.length) h += '<details class="card diary-older" id="diaryOlder"><summary>' + tr('Eerdere dagen') + ' <span class="muted">(' + older.length + ')</span></summary><div class="diary-days diary-days-older"></div><button class="btn ghost" data-act="diaryMore" hidden></button></details>';
   view().innerHTML = h;
 }
+let DIARY_OLDER = { keys: [], shown: 0, row: null };
+const DIARY_PAGE = 60;
+function diaryShowMore() {
+  const box = document.querySelector('#diaryOlder .diary-days-older'), more = document.querySelector('#diaryOlder [data-act="diaryMore"]');
+  if (!box || !DIARY_OLDER.row) return;
+  const next = DIARY_OLDER.keys.slice(DIARY_OLDER.shown, DIARY_OLDER.shown + DIARY_PAGE);
+  box.insertAdjacentHTML('beforeend', next.map(DIARY_OLDER.row).join(''));
+  DIARY_OLDER.shown += next.length;
+  const left = DIARY_OLDER.keys.length - DIARY_OLDER.shown;
+  more.hidden = left <= 0;
+  more.textContent = trf('Toon {count} oudere dagen', { count: Math.min(left, DIARY_PAGE) });
+}
+ACT.diaryMore = () => diaryShowMore();
+document.addEventListener('toggle', e => { if (e.target.id === 'diaryOlder' && e.target.open && !DIARY_OLDER.shown) diaryShowMore(); }, true);
 let DIARY_DATE = '';
 ACT.newEntry = () => { const k = ($('#pdate') && $('#pdate').value) || DIARY_DATE || todayKey(); go('#/dag/' + k); };
 ACT.chooseDiaryDate = () => {
