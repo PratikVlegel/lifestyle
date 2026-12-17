@@ -80,7 +80,7 @@ Een JSON-back-up bevat persoonlijke dagboek- en appgegevens. De export laat de A
   - Dagboek: eerdere dagen worden pas opgebouwd bij openklappen, per 60. Met drie jaar data van ~590 naar ~18 ms (trage gsm).
   - Toegankelijkheid: labels bij herinneringen, toetsenbord-scrollbare tabellen, kleurcontrast ≥ 4,5:1 in alle paletten (licht en donker); periodekeuze in het rapport past op 320 px.
   - Tests: `node --test` (25 tests: doelplanner, opslag/import, vertalingen, datums rond zomertijd in 6 tijdzones, release-checks) en een GitHub Actions-workflow.
-  - `supabase/021_advisor_hardening.sql`: opvolging van de Supabase-advisors (nog niet uitgevoerd).
+  - `supabase/021_advisor_hardening.sql`: opvolging van de Supabase-advisors (uitgevoerd op 17/12/2026).
 - **vd-1.21.0**: gegevensveiligheid en doelplanner.
   - Een onleesbaar dagboek wordt niet meer overschreven door een leeg dagboek: de app toont een herstelscherm (ruwe gegevens bewaren, back-up terugzetten).
   - Twee open tabbladen overschrijven elkaars invoer niet meer.
